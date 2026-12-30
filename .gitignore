@@ -1,0 +1,23 @@
+# Private: instructions, notes and settings of the author
+CLAUDE.md
+memory.md
+last_session.md
+DEPLOY.md
+notes/
+.claude/
+.mcp.json
+.env
+
+# Downloaded files: large, available at their source
+raw/*/*
+!raw/*/.gitkeep
+
+# Temporary
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Copyrighted books: never publish
+additional_information/
+*.djvu
+*.pdf

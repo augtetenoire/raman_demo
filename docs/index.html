@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this Raman band be trusted?</title>
+<meta name="description" content="A proof of concept: a database of Raman spectra that can be questioned, with the evidence behind each answer.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+  <h1>Can this Raman band be trusted?</h1>
+  <p class="lead">A database of measured and calculated spectra that you can question. Each answer shows its evidence, its limits, and what is still missing.</p>
+  <nav aria-label="Sections">
+    <a href="#ask">Ask</a><a href="#spectra">Spectra</a><a href="#database">Database</a><a href="#about">About</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <noscript><p class="notice">This page needs JavaScript to read the database.</p></noscript>
+  <p id="error" class="notice" role="alert" hidden></p>
+
+  <section id="ask" aria-labelledby="h-ask">
+    <h2 id="h-ask">Ask the database</h2>
+    <p id="recorded" class="notice"></p>
+    <div id="questions" class="questions" role="group" aria-label="Recorded questions"></div>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+
+  <section id="spectra" aria-labelledby="h-spectra" hidden>
+    <h2 id="h-spectra">Compare a spectrum with the calculation</h2>
+    <div class="controls">
+      <label>Mineral <select id="mineral"></select></label>
+      <label>Spectrum <select id="spectrum"></select></label>
+    </div>
+    <p id="flag" class="notice" hidden></p>
+    <p id="meta" class="small"></p>
+    <p>Shorten the range and watch the bands become "not measured".</p>
+    <div class="controls">
+      <label><span>Range starts at <output id="lo-out"></output></span><input type="range" id="lo" step="1"></label>
+      <label><span>Range ends at <output id="hi-out"></output></span><input type="range" id="hi" step="1"></label>
+      <label><span>Tolerance <output id="tol-out"></output></span><input type="range" id="tol" min="5" max="50" step="1" value="30"></label>
+      <label class="check"><input type="checkbox" id="root" checked> Magnify weak bands (square root)</label>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <figure>
+      <div id="plot"></div>
+      <figcaption id="caption" class="small"></figcaption>
+    </figure>
+    <div class="split">
+      <div><h3>Bands (cm⁻¹)</h3><p class="small">Select a band to see its evidence.</p><div id="bands"></div></div>
+      <div id="evidence" class="card" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="database" aria-labelledby="h-db" hidden>
+    <h2 id="h-db">Search the database</h2>
+    <p>This search runs in your browser. It returns records and does not interpret them.</p>
+    <form id="search" class="controls">
+      <label>Table <select id="s-table"><option value="spectra">Measured spectra</option><option value="calculated">Calculated materials</option><option value="analyses">Quick analyses</option><option value="literature">Handbook regions</option></select></label>
+      <label>Name, formula or identifier <input id="s-text" type="search" placeholder="calcite, SiO2, mp-7000"></label>
+      <label>Band near (cm⁻¹) <input id="s-band" type="number" min="0" max="5000" step="1"></label>
+      <label>within (cm⁻¹) <input id="s-tol" type="number" min="1" max="100" step="1" value="10"></label>
+      <label>Range includes (cm⁻¹) <input id="s-cov" type="number" min="0" max="5000" step="1"></label>
+      <button type="submit">Search</button>
+    </form>
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <section id="about" aria-labelledby="h-about" hidden>
+    <h2 id="h-about">About</h2>
+    <h3>What this site shows</h3>
+    <p>This is a proof of concept on public data. It does not show the recovery of unpublished data. It shows how a database could be questioned once the data are in it.</p>
+    <p>Two rules organize the database.</p>
+    <ul>
+      <li><strong>"Not observed" is different from "not measured".</strong> Each spectrum is therefore stored with its range.</li>
+      <li><strong>A band is different from its assignment.</strong> The position and the height are stored first. The interpretation is stored apart, with its author and its method.</li>
+    </ul>
+    <h3>How a question is answered</h3>
+    <ol>
+      <li>The <strong>librarian</strong> turns the question into searches. It returns records and does not interpret them.</li>
+      <li>The <strong>analyzer</strong> draws a conclusion from these records, and gives its limits.</li>
+      <li>If evidence is missing, it <strong>requests</strong> a quick analysis, a calculation, or a measurement.</li>
+      <li>The result <strong>returns</strong> to the database as a new record.</li>
+    </ol>
+    <p>The answers of the language model are recorded. The searches, the spectra and the comparisons run live in your browser. The requests marked "open" have not been sent or performed.</p>
+    <h3>Method and limits</h3>
+    <ul>
+      <li>Measured bands are found automatically after removal of the baseline. Very broad bands and bands below 1% of the strongest one can be missed.</li>
+      <li>A measured band is paired with a calculated mode, one to one, within a tolerance. The default of 30 cm⁻¹ was chosen after seeing these data. You can change it.</li>
+      <li>The pairing uses positions only. When a mineral has many modes, as brookite or quartz, some pairs occur by chance.</li>
+      <li>"Not observed" does not mean "absent". The band can be weak, or hidden by the orientation of the crystal.</li>
+      <li>The calculations are harmonic, for a perfect crystal, far from resonance. They do not include overtones.</li>
+      <li>No percentage of reliability is given, because it has not been tested on enough minerals.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul>
+      <li>Calculated spectra: Bagheri, M., &amp; Komsa, H.-P. (2023). High-throughput computation of Raman spectra from first principles. <em>Scientific Data, 10</em>, 80. <a href="https://doi.org/10.1038/s41597-023-01988-5">Article</a>, <a href="https://doi.org/10.24435/materialscloud:pg-h3">data</a>. These authors already compared their calculations with measured spectra of four minerals. Positions were extracted and intensities recomputed for this site.</li>
+      <li>Measured spectra: <a href="https://solsa.crystallography.net/rod/">Raman Open Database</a>. Each spectrum gives its authors, its article and its conditions of use.</li>
+      <li>Regions of the chemical groups: Socrates, G. (2001). <em>Infrared and Raman Characteristic Group Frequencies</em>. Wiley.</li>
+    </ul>
+    <h3>Use of generative AI</h3>
+    <p id="ai"></p>
+  </section>
+</main>
+<footer class="small">No cookie, no tracker, no external script.</footer>
+<script src="app.js"></script>
+</body>
+</html>

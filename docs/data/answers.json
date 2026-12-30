@@ -1,0 +1,336 @@
+{
+ "model": "Claude Opus 5.6 (Anthropic)",
+ "date": "2026-12-30",
+ "how": "The same model acted as librarian and as analyzer, during the construction of the site. Its answers were recorded and edited into this form. The numbers were computed by a script from the database.",
+ "checked": "Not yet checked by a chemist",
+ "items": [
+  {
+   "id": "q1",
+   "question": "Is entry 3500275 really dolomite?",
+   "short": "Probably not. Its bands fit calcite.",
+   "plan": [
+    {
+     "text": "The entry itself",
+     "table": "spectra",
+     "where": {
+      "id": "3500275"
+     }
+    },
+    {
+     "text": "All spectra labeled calcite",
+     "table": "spectra",
+     "where": {
+      "mineral": "calcite"
+     }
+    },
+    {
+     "text": "All spectra labeled dolomite",
+     "table": "spectra",
+     "where": {
+      "mineral": "dolomite"
+     }
+    },
+    {
+     "text": "Calculated calcite and dolomite",
+     "table": "calculated",
+     "where": {
+      "id": [
+       "mp-3953",
+       "mp-6459"
+      ]
+     }
+    }
+   ],
+   "points": [
+    "The bands of the entry differ from those of the 16 calcite spectra by only 1.0 to 2.8 cm-1 on average. The difference is 12.2 cm-1 with dolomite entry 1000016, and 5.0 to 5.5 cm-1 with the iron-bearing dolomites.",
+    "The calculations agree. The two lowest strong bands are measured at 158 and 284 cm-1. They are calculated at 158 and 280 for calcite, and at 178 and 300 for dolomite.",
+    "The file gives the cell of dolomite. The spectrum and the label therefore disagree."
+   ],
+   "strength": "Strong for the spectrum, limited for the cause",
+   "limits": "A wrong label, a calcite grain in a dolomite sample, or an exchange of files would give the same result. The database cannot separate these cases.",
+   "requests": [
+    {
+     "type": "Quick analysis",
+     "status": "done",
+     "text": "Compare the entry with all the carbonates.",
+     "result": "A1"
+    },
+    {
+     "type": "Measurement",
+     "status": "open",
+     "text": "X-ray diffraction on the sample, and Raman spectra on several grains."
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "question": "Is the 1435 cm-1 band of calcite absent, or not measured?",
+   "short": "Not measured in most spectra. It is present each time the range includes it.",
+   "plan": [
+    {
+     "text": "Calcite spectra whose range includes 1435 cm-1",
+     "table": "spectra",
+     "where": {
+      "mineral": "calcite",
+      "covers": 1435
+     }
+    },
+    {
+     "text": "All calcite spectra",
+     "table": "spectra",
+     "where": {
+      "mineral": "calcite"
+     }
+    },
+    {
+     "text": "Calculated calcite",
+     "table": "calculated",
+     "where": {
+      "id": [
+       "mp-3953"
+      ]
+     }
+    },
+    {
+     "text": "Carbonate regions in the handbook",
+     "table": "literature",
+     "where": {
+      "group": "carbonate"
+     }
+    }
+   ],
+   "points": [
+    "The calculation predicts a Raman-active band at 1435 cm-1. The handbook also gives a carbonate region from 1320 to 1530 cm-1.",
+    "10 of the 16 spectra stop at 1277 to 1303 cm-1. They say nothing about this band.",
+    "The 6 other spectra include this region, and all 6 show a band at 1435 to 1440 cm-1."
+   ],
+   "strength": "Strong",
+   "limits": "The band is weak, at most 3% of the strongest band. A noisy spectrum could hide it.",
+   "requests": [
+    {
+     "type": "Measurement",
+     "status": "open",
+     "text": "Extend the 10 short spectra to at least 1500 cm-1, if the samples still exist."
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "question": "Can Raman distinguish rutile, anatase and brookite?",
+   "short": "Yes for anatase and brookite in these data. Rutile looks distinct, although it is tested on one sample only.",
+   "plan": [
+    {
+     "text": "All TiO2 spectra",
+     "table": "spectra",
+     "where": {
+      "formula": "O2 Ti"
+     }
+    },
+    {
+     "text": "Calculated TiO2 phases",
+     "table": "calculated",
+     "where": {
+      "formula": "O2 Ti"
+     }
+    }
+   ],
+   "points": [
+    "Each phase has a band that the two others do not show here: 391 to 398 cm-1 for anatase, 447 to 449 for rutile, and 244 to 247 for brookite.",
+    "In a blind comparison between samples, 17 of 17 spectra get the phase of their label.",
+    "One band alone can mislead. The strong low band is at 142 to 148 cm-1 in anatase and at 149 to 153 in brookite."
+   ],
+   "strength": "Strong for anatase and brookite, limited for rutile",
+   "limits": "The three rutile spectra come from the same commercial powder. Mixtures of phases are not tested.",
+   "requests": [
+    {
+     "type": "Quick analysis",
+     "status": "done",
+     "text": "Blind comparison of the TiO2 spectra.",
+     "result": "A2"
+    },
+    {
+     "type": "Measurement",
+     "status": "open",
+     "text": "Rutile spectra from other samples, and mixtures of known composition."
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "question": "Why is the 713 cm-1 band of calcite far from its calculated position?",
+   "short": "The gap probably comes from the calculation, not from the measurement.",
+   "plan": [
+    {
+     "text": "Calcite spectra with a band near 713 cm-1",
+     "table": "spectra",
+     "where": {
+      "mineral": "calcite",
+      "band": [
+       713,
+       5
+      ]
+     }
+    },
+    {
+     "text": "Dolomite spectra",
+     "table": "spectra",
+     "where": {
+      "mineral": "dolomite"
+     }
+    },
+    {
+     "text": "Calculated calcite and dolomite",
+     "table": "calculated",
+     "where": {
+      "id": [
+       "mp-3953",
+       "mp-6459"
+      ]
+     }
+    },
+    {
+     "text": "Carbonate regions in the handbook",
+     "table": "literature",
+     "where": {
+      "group": "carbonate"
+     }
+    }
+   ],
+   "points": [
+    "The band is calculated at 683 cm-1. The 16 spectra place it at 712 to 715 cm-1, with several lasers and instruments. The measurement is reproducible.",
+    "The same gap appears in dolomite: 696 cm-1 calculated, 726 measured in entry 1000016.",
+    "The other bands of calcite are closer. Their mean shifts are -2, +2, +11, +2 cm-1.",
+    "The handbook region for carbonates, 670 to 745 cm-1, includes both values. It cannot decide between them."
+   ],
+   "strength": "Moderate",
+   "limits": "The calculation is harmonic and uses one functional (PBEsol). The database cannot tell which approximation causes the gap.",
+   "requests": [
+    {
+     "type": "Calculation",
+     "status": "open",
+     "text": "Calcite with a second functional, and an estimate of the anharmonic shift of this mode."
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "question": "What could the calcite band near 1749 cm-1 be?",
+   "short": "Possibly the overtone of a carbonate mode that is not active in Raman. This is not proven.",
+   "plan": [
+    {
+     "text": "Calcite spectra with a band near 1749 cm-1",
+     "table": "spectra",
+     "where": {
+      "mineral": "calcite",
+      "band": [
+       1749,
+       10
+      ]
+     }
+    },
+    {
+     "text": "Calculated calcite",
+     "table": "calculated",
+     "where": {
+      "id": [
+       "mp-3953"
+      ]
+     }
+    },
+    {
+     "text": "Calcium carbonate in the handbook",
+     "table": "literature",
+     "where": {
+      "group": "calcium carbonate"
+     }
+    }
+   ],
+   "points": [
+    "All 6 spectra that include this region show the band, at 1748 to 1753 cm-1. It is reproducible.",
+    "No calculated Raman-active mode lies above 1435 cm-1. The band is therefore unlikely to be a fundamental of calcite.",
+    "Calcium carbonate has an infrared band at 870 to 885 cm-1. Twice this value gives 1740 to 1770 cm-1, which includes the measured band. The overtone of this non-degenerate mode is allowed in Raman.",
+    "The calculated mode is at 824 cm-1. Twice this value is only 1647 cm-1, so the calculation does not confirm the assignment."
+   ],
+   "strength": "Moderate",
+   "limits": "The sum of the bands near 713 and 1087 cm-1 gives 1800 cm-1, which fits less well. Other combinations were not tested.",
+   "requests": [
+    {
+     "type": "Quick analysis",
+     "status": "done",
+     "text": "Compare the band with overtones and sums.",
+     "result": "A3"
+    },
+    {
+     "type": "Calculation",
+     "status": "open",
+     "text": "Second-order Raman spectrum of calcite."
+    },
+    {
+     "type": "Measurement",
+     "status": "open",
+     "text": "Calcite enriched in carbon-13 or oxygen-18, to follow the shift of the band."
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "question": "Which calculation is missing for nitrocalcite?",
+   "short": "Both forms of calcium nitrate, starting with the anhydrous one.",
+   "plan": [
+    {
+     "text": "All nitrocalcite spectra",
+     "table": "spectra",
+     "where": {
+      "mineral": "nitrocalcite"
+     }
+    },
+    {
+     "text": "Calcium nitrate, anhydrous or hydrated",
+     "table": "calculated",
+     "where": {
+      "formula": [
+       "Ca N2 O6",
+       "Ca H8 N2 O10"
+      ]
+     }
+    },
+    {
+     "text": "Closest calculated nitrate, same space group",
+     "table": "calculated",
+     "where": {
+      "id": [
+       "mp-4396"
+      ]
+     }
+    },
+    {
+     "text": "Nitrate regions in the handbook",
+     "table": "literature",
+     "where": {
+      "group": "nitrate"
+     }
+    }
+   ],
+   "points": [
+    "The database has 2 spectra labeled anhydrous and 2 labeled tetrahydrate. None of the 5099 calculated materials has either formula.",
+    "The handbook supports the strongest band as a nitrate vibration: 1051 to 1060 cm-1 measured, for a region from 1015 to 1070 cm-1.",
+    "Barium nitrate has the same space group as the anhydrous form. Its strongest band in this region is calculated at 1070 cm-1. It is only an analogy, because the cation is different.",
+    "Entry 3500042 is labeled anhydrous. It shows a weak band at 1642 cm-1, as both tetrahydrates do. The other anhydrous entry does not. Water in the sample is one possible origin."
+   ],
+   "strength": "Strong for the missing data, limited for the water",
+   "limits": "The role of water is general chemical knowledge. No record of the database proves it.",
+   "requests": [
+    {
+     "type": "Calculation",
+     "status": "open",
+     "text": "Raman spectrum of anhydrous Ca(NO3)2, space group 205, then of the tetrahydrate, space group 14."
+    },
+    {
+     "type": "Measurement",
+     "status": "open",
+     "text": "Entry 3500042 again, on a dried sample, up to 3800 cm-1."
+    }
+   ]
+  }
+ ]
+}

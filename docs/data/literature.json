@@ -1,0 +1,86 @@
+[
+ {
+  "id": "L1",
+  "group": "carbonate",
+  "range": [
+   1320,
+   1530
+  ],
+  "raman": "medium",
+  "ir": "very strong",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 287
+ },
+ {
+  "id": "L2",
+  "group": "carbonate",
+  "range": [
+   1020,
+   1100
+  ],
+  "raman": "strong to medium",
+  "ir": "weak",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 287
+ },
+ {
+  "id": "L3",
+  "group": "carbonate",
+  "range": [
+   670,
+   745
+  ],
+  "raman": "weak",
+  "ir": "variable",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 287
+ },
+ {
+  "id": "L4",
+  "group": "calcium carbonate",
+  "range": [
+   870,
+   885
+  ],
+  "raman": null,
+  "ir": "medium to strong",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 277
+ },
+ {
+  "id": "L5",
+  "group": "nitrate",
+  "range": [
+   1015,
+   1070
+  ],
+  "raman": "strong",
+  "ir": "weak",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 289
+ },
+ {
+  "id": "L6",
+  "group": "nitrate",
+  "range": [
+   700,
+   770
+  ],
+  "raman": "medium to weak",
+  "ir": "medium to weak",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 289
+ },
+ {
+  "id": "L7",
+  "group": "nitrate",
+  "range": [
+   1280,
+   1520
+  ],
+  "raman": "medium to weak",
+  "ir": "very strong",
+  "source": "Socrates, G. (2001). Infrared and Raman Characteristic Group Frequencies. Wiley.",
+  "page": 289
+ }
+]

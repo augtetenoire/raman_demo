@@ -72,6 +72,7 @@ async function find(name, w) {
     if (w.id && !list('id').includes(r.id)) return false;
     if (w.mineral && !(r.mineral || '').toLowerCase().startsWith(w.mineral)) return false;
     if (w.formula && !list('formula').includes(r.formula)) return false;
+    if (w.sg && r.sg !== w.sg) return false;
     if (w.kind && r.kind !== w.kind) return false;
     if (w.group && r.group !== w.group) return false;
     if (w.covers && !(r.range && r.range[0] <= w.covers && r.range[1] >= w.covers)) return false;
@@ -90,7 +91,7 @@ async function find(name, w) {
   });
 }
 const where = w => Object.entries(w).map(([k, v]) => k === 'covers' ? `range includes ${v} cm⁻¹`
-  : k === 'band' ? `band at ${v[0]} ± ${v[1]} cm⁻¹` : `${k} = ${[].concat(v).join(' or ')}`).join(', ');
+  : k === 'band' ? `band at ${v[0]} ± ${v[1]} cm⁻¹` : k === 'sg' ? `space group number ${v}` : `${k} = ${[].concat(v).join(' or ')}`).join(', ');
 
 const HEAD = {
   spectra: ['Entry', 'Sample', 'Formula', 'Laser (nm)', 'Range (cm⁻¹)', 'Bands (cm⁻¹)', 'Source'],

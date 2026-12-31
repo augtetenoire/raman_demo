@@ -24,7 +24,33 @@ lit = [dict(id=i, group=g, range=r, raman=ra, ir=ir, source=P, page=p) for i, g,
     ('L7', 'nitrate', [1280, 1520], 'medium to weak', 'very strong', 289)]]
 dump(lit, 'literature.json')
 
-# --- question 1: entry 3500275
+# --- question 1: andradite, what has been measured
+AF = 'Ca3 Fe2 O12 Si3'; AD = ids('Andradite'); assert all(S[k]['formula'] == AF and S[k]['sg'] == 230 for k in AD) and AF not in {m['formula'] for m in C.values()}
+bys = {}; [bys.setdefault(S[k]['sample'], {}).update({S[k]['laser_nm']: k}) for k in AD]; assert all(set(v) == {532., 780.} for v in bys.values()) and 2 * len(bys) == len(AD)
+def common(ks, gap=5):
+    """Groups of bands: a new group starts after an empty interval larger than gap."""
+    G = []
+    for x, k in sorted((x, k) for k in ks for x in B(k)):
+        if G and x - G[-1][-1][0] <= gap: G[-1].append((x, k))
+        else: G.append([(x, k)])
+    return [([x for x, _ in g], len({k for _, k in g})) for g in G]
+cm = [np.mean(v) for v, n in common(AD) if n >= .75 * len(AD)]
+top8 = {k: float(max((b for b in S[k]['bands'] if 805 <= b[0] <= 830), key=lambda b: b[1])[0]) for k in AD}
+las = max(abs(top8[v[532.]] - top8[v[780.]]) for v in bys.values()); adtop = max(S[k]['range'][1] for k in AD); assert 1250 < adtop < 1400
+garnets = [m for m in C.values() if m['sg'] == 230]; assert not garnets
+same = lambda q: {S[k][q] for k in AD}; assert same('temperature_K') == {'300'} and len(same('device')) == 1
+def raman_modes(number, sites):
+    """Number of Raman-active vibrations (A1g, Eg, T2g) of a cubic m-3m crystal, from the symmetry operations and the sites."""
+    from ase.spacegroup import Spacegroup
+    g = Spacegroup(number); ops = g.get_symop(); L = np.vstack([np.zeros(3), g.subtrans]) if len(g.subtrans) else np.zeros((1, 3)); n = np.zeros(3)
+    x = np.vstack([g.equivalent_sites([s], symprec=1e-4)[0] for s in sites])
+    L = np.unique(np.round(np.vstack([L, [[0, 0, 0], [.5, .5, .5]]]) % 1, 6), axis=0)
+    for r, t in ops:
+        y = x @ r.T + t; d = (y - x)[:, None] - L[None]; d -= np.round(d); fixed = (abs(d).max(2) < 1e-3).any(1).sum() / len(L)
+        tr = np.trace(r); e = np.trace(abs(r)); chi = fixed * tr; t2 = (tr ** 2 + np.trace(r @ r)) / 2 - e; n += [chi, chi * (e - 1), chi * t2]
+    n /= len(ops); assert np.allclose(n, np.round(n)), n; return len(x) // len(L), [int(round(v)) for v in n]
+nat, irr = raman_modes(230, [(1 / 8, 0, 1 / 4), (0, 0, 0), (3 / 8, 0, 1 / 4), (.0395, .0487, .6555)]); nR = sum(irr); assert nat == 80
+# --- entry 3500275
 X = '3500275'; cal = ids('Calcite'); fe = [k for k in ids('Dolomite') if 'Fe' in S[k]['formula']]; dol = '1000016'
 def dist(k):
     p = R.match(B(X), B(k), 15); return len(p), float(np.mean([abs(B(k)[j] - B(X)[i]) for i, j in p]))
@@ -70,7 +96,7 @@ wat = [k for k in ni if near(k, 1630, 1660)]; assert set(wat) == set(hyd) | {'35
 bn = [b[0] for b in C['mp-4396']['bands'] if 700 < b[0] < 730]; mn = [x for k in anh for x in near(k, 700, 770)]
 
 ana = [
- dict(id='A1', question='q1', title='Distance between entry 3500275 and the other carbonates', origin='quick analysis, scripts/04_answers.py',
+ dict(id='A1', question=None, title='Distance between entry 3500275 and the other carbonates', origin='quick analysis, scripts/04_answers.py',
       method='Mean absolute difference between paired bands. Pairs: one to one, within 15 cm-1.', uses=[X] + cal + fe + [dol],
       result=f'Calcite: {rng(dc, ".1f")} cm-1 ({len(cal)} spectra). Iron-bearing dolomite: {rng(dfe, ".1f")} cm-1 ({len(fe)} spectra). Dolomite {dol}: {dd:.1f} cm-1.', label='not as expected'),
  dict(id='A2', question='q3', title='Recognition of the TiO2 phases by band positions', origin='quick analysis, scripts/04_answers.py',
@@ -82,6 +108,9 @@ ana = [
  dict(id='A4', question='q4', title='Second calculation of the carbonate bands, with the PBE0 functional', origin='calculation of Li et al. (2024), added to the database on 2026-12-31',
       method='The published PBE0 calculations of the same crystals are read. Their positions are compared with the PBEsol positions and with the measured bands.', uses=['mp-3953', CAL0, 'mp-6459', DOL0] + S[eit]['calculated'] + cal + [dol, eit],
       result=f'Band near 713 cm-1 of calcite: PBEsol {c7:.0f}, PBE0 {hy["c7"]:.0f}, measured {n4:.0f}. Dolomite: {d7:.0f}, {hy["d7"]:.0f}, {md7:.0f}. Eitelite: {eP:.0f}, {e0:.0f}, {em:.0f}. Two other calcite bands: {cb[3]:.0f}, {hy["n1"]:.0f}, {n1m:.0f}, and {T2:.0f}, {hy["n3"]:.0f}, {n3m:.0f}.', label='as expected')]
+ana.append(dict(id='A5', question='q1', title='What the andradite spectra contain', origin='quick analysis, scripts/04_answers.py',
+      method='Conditions read in each record. Bands closer than 5 cm-1 are grouped. The number of expected vibrations comes from the symmetry and the atomic sites of a garnet.', uses=AD,
+      result=f'{len(AD)} spectra, {len(bys)} samples, 2 lasers, up to {adtop:.0f} cm-1. {len(cm)} bands appear in at least three quarters of the spectra. Symmetry allows {nR} Raman-active vibrations ({irr[0]} A1g, {irr[1]} Eg, {irr[2]} T2g). The strongest band between 805 and 830 cm-1 moves by {max(top8.values()) - min(top8.values()):.0f} cm-1 between samples, and by {las:.0f} cm-1 at most between the two lasers.', label='as expected'))
 dump(ana, 'analyses.json')
 
 exec(open('scripts/answers_text.py').read())       # Q: the questions, with their detailed answers

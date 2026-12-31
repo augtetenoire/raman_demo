@@ -7,7 +7,7 @@
   "spectra": 1169,
   "calculated": 5259,
   "assignments": 1659,
-  "analyses": 4,
+  "analyses": 5,
   "literature": 7,
   "molecules": 4253,
   "gold": 28,
@@ -16,114 +16,146 @@
  "items": [
   {
    "id": "q1",
-   "question": "Is entry 3500275 really dolomite?",
-   "short": "Probably not. Its bands fit calcite.",
+   "question": "Has andradite already been measured by Raman spectroscopy?",
+   "short": "Yes, 22 times, on 11 samples. It has never been modeled in this database, so a calculation is proposed.",
    "answer": [
-    "The entry is labeled dolomite, CaMg(CO3)2. Its spectrum is almost the same as the 16 calcite spectra of the database: the paired bands differ by 1.0 to 2.8 cm-1 on average. With the magnesium dolomite of entry 1000016, the difference is 12.2 cm-1.",
-    "The low-frequency bands separate the two minerals well, because they depend on the cations around the carbonate groups. They are measured at 158 and 284 cm-1 here. The calculation gives 158 and 280 for calcite, and 178 and 300 for dolomite.",
-    "The spectrum should therefore not be used as a reference for dolomite until the sample is checked. The record is kept and flagged, not deleted."
+    "Andradite is a garnet, Ca₃Fe₂(SiO₄)₃. The database holds 22 measured spectra of 11 samples. Each sample was measured with two lasers, 532 and 780 nm, on the same type of instrument, at 300 K. The same experiment does not need to be repeated.",
+    "The main bands are known. 9 bands appear in at least three quarters of the spectra, near 174, 234, 316, 369, 452, 517, 817, 875, 997 cm-1.",
+    "Three things were not measured: the region above 1303 cm-1, other temperatures, and the effect of the orientation of the crystal. The database also has no measured infrared spectrum.",
+    "The database has no calculation of andradite, and no calculated crystal with the space group of garnets. The bands therefore have no assignment. A calculation is the most useful next step, more than a new measurement in the same conditions."
    ],
    "plan": [
     {
-     "text": "The entry itself",
+     "text": "All andradite spectra",
      "table": "spectra",
      "where": {
-      "id": "3500275"
+      "mineral": "andradite"
      }
     },
     {
-     "text": "All spectra labeled calcite",
+     "text": "Andradite spectra whose range includes 1400 cm-1",
      "table": "spectra",
      "where": {
-      "mineral": "calcite"
+      "mineral": "andradite",
+      "covers": 1400
      }
     },
     {
-     "text": "All spectra labeled dolomite",
-     "table": "spectra",
-     "where": {
-      "mineral": "dolomite"
-     }
-    },
-    {
-     "text": "Calculated calcite and dolomite, two functionals",
+     "text": "Calculated andradite",
      "table": "calculated",
      "where": {
-      "id": [
-       "mp-3953",
-       "mp-6459",
-       "icsd18166",
-       "icsd52149"
-      ]
+      "formula": "Ca3 Fe2 O12 Si3"
+     }
+    },
+    {
+     "text": "Any calculated crystal with the space group of garnets",
+     "table": "calculated",
+     "where": {
+      "sg": 230
      }
     }
    ],
    "steps": [
     {
-     "title": "Compare with the measured calcites",
-     "found": "16 spectra. Mean difference of the paired bands: 1.0 to 2.8 cm-1.",
-     "means": "The entry is close to every calcite of the database.",
+     "title": "Has the experiment been done?",
+     "found": "22 spectra, 11 samples, 2 lasers for each sample.",
+     "means": "Yes, and it has been repeated on independent samples.",
      "effect": "for"
     },
     {
-     "title": "Compare with the measured dolomites",
-     "found": "Entry 1000016: 12.2 cm-1. The 4 iron-bearing dolomites: 5.0 to 5.5 cm-1.",
-     "means": "The entry is further from every dolomite than from every calcite.",
+     "title": "Do the measurements agree?",
+     "found": "9 bands are found in at least three quarters of the spectra. The strongest band between 805 and 830 cm-1 is at 812 to 824 cm-1.",
+     "means": "The same bands return. Their positions change a little.",
      "effect": "for"
     },
     {
-     "title": "Compare with the calculations",
-     "found": "Two lowest strong bands: 158 and 284 cm-1 measured, 158 and 280 calculated for calcite, 178 and 300 for dolomite.",
-     "means": "A second, independent source points to calcite.",
-     "effect": "for"
+     "title": "Why do the positions change?",
+     "found": "For one sample, the two lasers differ by 4 cm-1 at most. Between samples, the difference reaches 12 cm-1. All the files give the same ideal formula.",
+     "means": "The change comes from the samples, and not from the laser. Their real compositions may differ. The records do not give them.",
+     "effect": "neutral"
     },
     {
-     "title": "Read the file of the entry",
-     "found": "The file gives the formula and the cell of dolomite.",
-     "means": "The label and the spectrum disagree.",
+     "title": "What was not measured?",
+     "found": "All the spectra stop at 1303 cm-1 or before. All were measured at 300 K, without orientation.",
+     "means": "A band above this limit, as an O-H vibration, would not be seen. Its absence cannot be claimed.",
      "effect": "against"
+    },
+    {
+     "title": "Has it been modeled?",
+     "found": "0 of 5259 calculated crystals have this formula. None has the space group of garnets.",
+     "means": "No band can be assigned from this database. This is the main gap.",
+     "effect": "against"
+    },
+    {
+     "title": "What should a model find?",
+     "found": "The symmetry of a garnet allows 25 Raman-active vibrations. The spectra show 10 to 16 bands each.",
+     "means": "Some vibrations are too weak, hidden, or too close to another one. A calculation can say which.",
+     "effect": "neutral"
     }
    ],
    "alternatives": [
-    "The label is wrong.",
-    "The laser spot was on a calcite grain inside a dolomite sample.",
-    "Two files were exchanged."
+    "Calculations of andradite may exist in the literature. Only this database was searched.",
+    "Some weak bands can belong to impurities or to other minerals in the sample."
    ],
-   "strength": "Strong for the spectrum, limited for the cause",
-   "limits": "The three explanations above would give the same spectrum. The database cannot separate them.",
-   "change": "Dolomite bands near 178 and 300 cm-1 in new spectra of the same sample would support the label.",
+   "strength": "Strong for what was measured, limited to this database for what is missing",
+   "limits": "The database says what it contains. It does not prove that nobody has modeled this mineral.",
+   "change": "A published calculation of andradite would replace the proposed one, after a check of its method.",
    "requests": [
     {
      "type": "Quick analysis",
      "status": "done",
-     "missing": "A number for the distance between this entry and each carbonate.",
-     "action": "Pair the bands and compute the mean difference.",
+     "missing": "A summary of the conditions and of the bands.",
+     "action": "Read the records, group the bands, and count the vibrations allowed by symmetry.",
      "who": "A script of this site",
      "read": [
-      "Smaller with calcite: the label is doubtful.",
-      "Smaller with dolomite: the label is supported."
+      "The same bands in most samples: the measurement is reproducible.",
+      "Different bands: the samples must be checked first."
      ],
-     "result": "A1"
+     "result": "A5"
+    },
+    {
+     "type": "Calculation",
+     "status": "open",
+     "missing": "The Raman spectrum of pure andradite, with the motion of each vibration.",
+     "action": "Start from the cubic structure of the files, 80 atoms in the primitive cell. The iron atoms are magnetic, so test at least two magnetic orders, and use a hybrid functional or a correction for the d electrons. Relax the crystal, then calculate the vibrations and the Raman and infrared intensities.",
+     "who": "A person with a DFT code",
+     "read": [
+      "The calculated bands match the 9 common bands: they can be assigned.",
+      "A common band has no counterpart: it may come from an impurity, or from an approximation of the calculation.",
+      "A calculated band lies above 1303 cm-1: a new measurement is needed there."
+     ],
+     "result": null
+    },
+    {
+     "type": "Calculation",
+     "status": "open",
+     "missing": "The effect of the composition on the positions.",
+     "action": "Replace a part of the iron by aluminum in the model, and calculate the shift of the main bands.",
+     "who": "A person with a DFT code",
+     "read": [
+      "A shift of about 12 cm-1 near 816 cm-1: the composition can explain the difference between samples.",
+      "A much smaller shift: another cause must be found."
+     ],
+     "result": null
     },
     {
      "type": "Measurement",
      "status": "open",
-     "missing": "The crystal structure of the sample itself.",
-     "action": "X-ray diffraction on the sample, then Raman spectra on several grains.",
+     "missing": "The real composition of the samples, and the region up to 3800 cm-1.",
+     "action": "Measure the composition of the samples with the highest and the lowest positions, and extend their Raman spectra.",
      "who": "A laboratory with the sample",
      "read": [
-      "Calcite only: the label is wrong.",
-      "Dolomite with calcite grains: the label is right, and the spectrum shows an inclusion.",
-      "Dolomite only: an exchange of files becomes likely."
+      "The compositions differ: the shift can be compared with the model.",
+      "An O-H band appears: the sample contains hydrogen."
      ],
      "result": null
     }
    ],
-   "returned": "Before A1, the record only said \"dolomite\". After A1, the distance to each carbonate is a stored number that can be recomputed. The entry now carries the flag \"label to check\".",
+   "returned": "Before A5, the database held 22 separate records. After A5, one record says what was measured, what was not, and what a model should find.",
    "compare": [
-    "3500275",
-    "3500278",
-    "1000016"
+    "1000194",
+    "1000192",
+    "1000265"
    ]
   },
   {

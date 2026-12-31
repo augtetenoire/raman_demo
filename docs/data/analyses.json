@@ -1,7 +1,7 @@
 [
  {
   "id": "A1",
-  "question": "q1",
+  "question": null,
   "title": "Distance between entry 3500275 and the other carbonates",
   "origin": "quick analysis, scripts/04_answers.py",
   "method": "Mean absolute difference between paired bands. Pairs: one to one, within 15 cm-1.",
@@ -116,6 +116,39 @@
    "1000139"
   ],
   "result": "Band near 713 cm-1 of calcite: PBEsol 683, PBE0 711, measured 713. Dolomite: 696, 720, 726. Eitelite: 684, 707, 709. Two other calcite bands: 1076, 1113, 1087, and 1435, 1509, 1437.",
+  "label": "as expected"
+ },
+ {
+  "id": "A5",
+  "question": "q1",
+  "title": "What the andradite spectra contain",
+  "origin": "quick analysis, scripts/04_answers.py",
+  "method": "Conditions read in each record. Bands closer than 5 cm-1 are grouped. The number of expected vibrations comes from the symmetry and the atomic sites of a garnet.",
+  "uses": [
+   "1000192",
+   "1000194",
+   "1000227",
+   "1000228",
+   "1000231",
+   "1000234",
+   "1000237",
+   "1000265",
+   "1000286",
+   "1000288",
+   "1000316",
+   "1000364",
+   "1000365",
+   "1000374",
+   "1000375",
+   "1000376",
+   "1000377",
+   "1000379",
+   "1000382",
+   "1000385",
+   "1000386",
+   "1000387"
+  ],
+  "result": "22 spectra, 11 samples, 2 lasers, up to 1303 cm-1. 9 bands appear in at least three quarters of the spectra. Symmetry allows 25 Raman-active vibrations (3 A1g, 8 Eg, 14 T2g). The strongest band between 805 and 830 cm-1 moves by 12 cm-1 between samples, and by 4 cm-1 at most between the two lasers.",
   "label": "as expected"
  }
 ]

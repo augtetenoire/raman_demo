@@ -15,6 +15,7 @@ if __name__ == '__main__':
     for name, (mpid, sg) in TARGETS.items():
         i, r = byid[mpid]
         assert r['key_value_pairs']['spacegroup'].endswith(f'({sg})'), name
-        out[name] = {'mpid': mpid, 'db_index': i, 'key_value_pairs': r['key_value_pairs'], 'data': r['data']}
+        out[name] = {'mpid': mpid, 'db_index': i, 'key_value_pairs': r['key_value_pairs'], 'data': r['data'],
+                     'numbers': r['numbers'], 'positions': r['positions'], 'cell': r['cell']}
     json.dump(out, open('raw/computed/targets.json', 'w'))
     print('written', list(out))

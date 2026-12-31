@@ -1,7 +1,7 @@
 """Shared functions: read calculated modes, read ROD files, find peaks, match."""
 import glob, io, json, re, zipfile
 import numpy as np
-from scipy.ndimage import minimum_filter1d, uniform_filter1d
+from scipy.ndimage import median_filter, minimum_filter1d, uniform_filter1d
 from scipy.optimize import linear_sum_assignment
 from scipy.signal import find_peaks, savgol_filter
 
@@ -56,7 +56,7 @@ def read_rod(pattern='raw/rod/*.zip'):
                     if p: break
                     continue
                 if len(v) >= 2: p.append(v[:2])
-            a = np.array(p); a = a[np.argsort(a[:, 0])]
+            a = np.array(p or [[0., 0.]]); a = a[np.argsort(a[:, 0], kind="stable")]
             sg = tag(t, '_space_group_IT_number')
             out[n[:-4]] = {'mineral': tag(t, '_chemical_name_mineral'), 'formula': tag(t, '_chemical_formula_sum'),
                 'sg': int(sg) if sg else None, 'nm': tag(t, '_raman_measurement_device.excitation_laser_wavelength'),
@@ -72,9 +72,12 @@ def process(x, y, step=1., win=120):
     noise = 1.4826 * np.median(abs(np.diff(s) - np.median(np.diff(s)))) / np.sqrt(2)
     return g, sm - b, max(noise, 1e-12)
 
-def peaks(x, y, nsig=6, rel=0.01, width=4):
+def peaks(x, y, nsig=6, rel=0.01, width=4, local=False):
+    """local: the noise is measured around each point (window of 200 cm-1), for a detector that is noisier at one end."""
     g, s, noise = process(x, y); top = s.max()
-    i, p = find_peaks(s, prominence=max(nsig*noise, rel*top), width=width)
+    if local:
+        r = np.interp(g, x, y); noise = np.maximum(1.4826 * median_filter(abs(np.diff(r, prepend=r[0])), 200, mode="nearest") / np.sqrt(2), 1e-12)
+    i, p = find_peaks(s, prominence=np.maximum(nsig*noise, rel*top), width=width)
     return g[i], p['prominences'] / top, g, s / top
 
 def match(calc, meas, tol):

@@ -77,9 +77,45 @@
    "3500278",
    "7200001",
    "mp-3953",
+   "icsd18166",
    "L4"
   ],
-  "result": "Twice the calculated mode: 1647 cm-1. Twice the infrared region of the handbook: 1740 to 1770 cm-1. Sum of the measured bands: 1800 cm-1. Measured: 1748 to 1753 cm-1.",
+  "result": "Twice the calculated mode: 1647 cm-1 with PBEsol, 1761 with PBE0. Twice the infrared region of the handbook: 1740 to 1770 cm-1. Sum of the measured bands: 1800 cm-1. Measured: 1748 to 1753 cm-1.",
   "label": "inconclusive"
+ },
+ {
+  "id": "A4",
+  "question": "q4",
+  "title": "Second calculation of the carbonate bands, with the PBE0 functional",
+  "origin": "calculation of Li et al. (2024), added to the database on 2026-12-31",
+  "method": "The published PBE0 calculations of the same crystals are read. Their positions are compared with the PBEsol positions and with the measured bands.",
+  "uses": [
+   "mp-3953",
+   "icsd18166",
+   "mp-6459",
+   "icsd52149",
+   "mp-6026",
+   "icsd100482",
+   "1000438",
+   "1000485",
+   "1000490",
+   "1000515",
+   "1000516",
+   "1000528",
+   "1000561",
+   "1000562",
+   "1000566",
+   "1000567",
+   "3500023",
+   "3500154",
+   "3500188",
+   "3500227",
+   "3500278",
+   "7200001",
+   "1000016",
+   "1000139"
+  ],
+  "result": "Band near 713 cm-1 of calcite: PBEsol 683, PBE0 711, measured 713. Dolomite: 696, 720, 726. Eitelite: 684, 707, 709. Two other calcite bands: 1076, 1113, 1087, and 1435, 1509, 1437.",
+  "label": "as expected"
  }
 ]

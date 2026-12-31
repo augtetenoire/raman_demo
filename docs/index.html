@@ -14,25 +14,43 @@
   <h1>Can this Raman band be trusted?</h1>
   <p class="lead">A database of measured and calculated spectra that you can question. Each answer shows its evidence, its limits, and what is still missing.</p>
   <nav aria-label="Sections">
-    <a href="#ask">Ask</a><a href="#spectra">Spectra</a><a href="#database">Database</a><a href="#about">About</a>
+    <a href="#database">Database</a><a href="#spectra">Spectra</a><a href="#ask">Query database</a><a href="#method">Method</a><a href="#about">About</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
   <noscript><p class="notice">This page needs JavaScript to read the database.</p></noscript>
   <p id="error" class="notice" role="alert" hidden></p>
 
-  <section id="ask" aria-labelledby="h-ask">
-    <h2 id="h-ask">Ask the database</h2>
-    <p id="recorded" class="notice"></p>
-    <div id="questions" class="questions" role="group" aria-label="Recorded questions"></div>
-    <div id="answer" aria-live="polite"></div>
+  <section id="database" aria-labelledby="h-db">
+    <h2 id="h-db">Browse the database</h2>
+    <p>Choose a table, then filter it. This search runs in your browser. It returns records and does not interpret them. To see how questions in plain words are answered, open <a href="#ask">Query database</a>.</p>
+    <div id="tables" class="tables" role="group" aria-label="Tables of the database"></div>
+    <form id="search" class="controls">
+      <label>Name, formula or identifier <input id="s-text" type="search" placeholder="calcite, SiO2, ethanol"></label>
+      <label id="kind-box">Type <select id="s-kind"></select></label>
+      <label>Band near (cm⁻¹) <input id="s-band" type="number" min="0" max="5000" step="1"></label>
+      <label>within (cm⁻¹) <input id="s-tol" type="number" min="1" max="100" step="1" value="10"></label>
+      <label id="cov-box">Range includes (cm⁻¹) <input id="s-cov" type="number" min="0" max="5000" step="1"></label>
+      <button type="submit">Search</button>
+      <button type="button" id="s-clear">Clear</button>
+    </form>
+    <div id="gold-box" class="card" hidden>
+      <h3>The same system, several calculation methods</h3>
+      <p>These are fast methods (DFTB and xTB), compared with a slower reference (DFT). All the values are calculated. A band that moves from one method to the next needs caution.</p>
+      <div class="controls"><label>System <select id="g-sys"></select></label></div>
+      <figure><div id="g-plot"></div><figcaption class="small">Each row is scaled to its strongest band above 50 cm⁻¹, and the heights are square roots. Blue: fast methods. Orange: DFT reference, available for four complexes.</figcaption></figure>
+      <p class="small">Source: Tetenoire et al. (2026), <a href="https://doi.org/10.1039/d6cp02208a">article</a>, <a href="https://doi.org/10.5281/zenodo.20639302">data</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>. The values are copied unchanged. The author of this site is an author of this article.</p>
+    </div>
+    <div id="results" aria-live="polite"></div>
   </section>
 
   <section id="spectra" aria-labelledby="h-spectra" hidden>
-    <h2 id="h-spectra">Compare a spectrum with the calculation</h2>
+    <h2 id="h-spectra">Spectra</h2>
+    <h3 class="part">1. One spectrum and its calculated bands</h3>
     <div class="controls">
-      <label>Mineral <select id="mineral"></select></label>
+      <label>Sample <select id="mineral"></select></label>
       <label>Spectrum <select id="spectrum"></select></label>
+      <label id="calc-box" hidden>Calculation <select id="calc"></select></label>
     </div>
     <p id="flag" class="notice" hidden></p>
     <p id="meta" class="small"></p>
@@ -50,23 +68,161 @@
       <figcaption id="caption" class="small"></figcaption>
     </figure>
     <div class="split">
-      <div><h3>Bands (cm⁻¹)</h3><p class="small">Select a band to see its evidence.</p><div id="bands"></div></div>
+      <div><h3>Bands (cm⁻¹)</h3><p class="small">Select a band here or on the plot. Its evidence appears, and its vibration is shown in part 2.</p><div id="bands"></div></div>
       <div id="evidence" class="card" aria-live="polite"></div>
     </div>
+
+    <h3 class="part" id="h-3d" tabindex="-1">2. Structure and vibrations</h3>
+    <p id="no3d" class="notice" hidden>The database has no calculated structure for this compound, so no vibration can be shown. A calculation is needed.</p>
+    <div id="view3d" class="card view" hidden>
+      <div>
+        <canvas id="cv" tabindex="0" role="img" aria-label="Calculated structure with the selected vibration. Drag, or use the arrow keys, to turn it."></canvas>
+        <div id="atoms-key" class="key"></div>
+      </div>
+      <div>
+        <label class="stack">Vibration <select id="mode"></select></label>
+        <p id="mode-info" aria-live="polite"></p>
+        <p id="static" class="notice" hidden>The source of this calculation gives the positions of the vibrations, and not the motion of the atoms. The molecule is therefore shown at rest.</p>
+        <div id="moves">
+        <p><button type="button" id="play">Pause</button> <button type="button" id="comp" hidden></button></p>
+        <div class="controls">
+          <label>Size of the motion <input type="range" id="amp" min="0" max="80" value="40"></label>
+          <label class="check"><input type="checkbox" id="arrows"> Show arrows</label>
+        </div>
+        <p class="small">The directions and the relative sizes of the motions come from the calculation. The size on the screen is exaggerated, and the speed is the same for every vibration.</p>
+        </div>
+        <div class="controls">
+          <span><button type="button" id="zin" aria-label="Zoom in">+</button> <button type="button" id="zout" aria-label="Zoom out">−</button></span>
+        </div>
+        <p id="s-info" class="small"></p>
+        <p class="small">Drag the structure to turn it.</p>
+      </div>
+    </div>
+
+    <h3 class="part" id="h-ir" tabindex="-1">3. Calculated infrared bands</h3>
+    <p id="no-ir" class="notice" hidden>The database has no calculated structure for this phase, so its infrared bands cannot be calculated.</p>
+    <div id="ir-box">
+      <p class="notice"><strong>Calculated only, not measured.</strong> <span id="ir-by"></span> The database has no measured infrared spectrum to test them. <a href="#method/ir">How it was done</a></p>
+      <p>Raman and infrared do not always see the same vibrations. Together they show more of them. Select a band to choose its vibration.</p>
+      <figure><div id="ir-plot"></div><figcaption id="ir-caption" class="small"></figcaption></figure>
+      <p id="ir-pick" aria-live="polite"></p>
+      <div id="ir-table"></div>
+    </div>
+
+    <h3 class="part" id="h-cmp" tabindex="-1">4. Do the measured spectra agree?</h3>
+    <p>Superimpose several measured spectra. The table below the plot compares their bands.</p>
+    <div class="controls">
+      <label>Add a spectrum <select id="c-add"></select></label>
+      <button type="button" id="c-all"></button>
+      <button type="button" id="c-clear">Remove all</button>
+    </div>
+    <div id="chips" class="chips"></div>
+    <div class="controls">
+      <label>From (cm⁻¹) <input type="number" id="c-lo" min="0" max="4000" step="10" placeholder="start"></label>
+      <label>To (cm⁻¹) <input type="number" id="c-hi" min="0" max="4000" step="10" placeholder="end"></label>
+      <label class="check"><input type="checkbox" id="c-stack"> Separate the curves</label>
+      <label class="check"><input type="checkbox" id="c-root" checked> Magnify weak bands (square root)</label>
+    </div>
+    <figure>
+      <div id="cplot"></div>
+      <figcaption class="small">Each curve is drawn after removal of the background, and scaled to its strongest band. Eight curves have a color. Any others are gray.</figcaption>
+    </figure>
+    <div id="agree" aria-live="polite"></div>
   </section>
 
-  <section id="database" aria-labelledby="h-db" hidden>
-    <h2 id="h-db">Search the database</h2>
-    <p>This search runs in your browser. It returns records and does not interpret them.</p>
-    <form id="search" class="controls">
-      <label>Table <select id="s-table"><option value="spectra">Measured spectra</option><option value="calculated">Calculated materials</option><option value="analyses">Quick analyses</option><option value="literature">Handbook regions</option></select></label>
-      <label>Name, formula or identifier <input id="s-text" type="search" placeholder="calcite, SiO2, mp-7000"></label>
-      <label>Band near (cm⁻¹) <input id="s-band" type="number" min="0" max="5000" step="1"></label>
-      <label>within (cm⁻¹) <input id="s-tol" type="number" min="1" max="100" step="1" value="10"></label>
-      <label>Range includes (cm⁻¹) <input id="s-cov" type="number" min="0" max="5000" step="1"></label>
-      <button type="submit">Search</button>
-    </form>
-    <div id="results" aria-live="polite"></div>
+  <section id="ask" aria-labelledby="h-ask" hidden>
+    <h2 id="h-ask">Query the database</h2>
+    <p>Choose one of the six questions below. Four steps lead to the answer.</p>
+    <ol class="flow" aria-label="The four steps"><li class="c1"><b>1. Librarian</b> finds the records</li><li class="c2"><b>2. Analyzer</b> weighs the evidence</li><li class="c3"><b>3. Request</b> names what is missing</li><li class="c4"><b>4. Return</b> stores the new result</li></ol>
+    <p id="recorded" class="notice"></p>
+    <div id="questions" class="questions" role="group" aria-label="Recorded questions"></div>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+
+  <section id="method" aria-labelledby="h-method" hidden>
+    <h2 id="h-method">Method</h2>
+    <p>This page explains how each number of the site was obtained, and what was not done. The scripts are in the <a href="https://github.com/augtetenoire/raman_demo">public repository</a>.</p>
+    <div class="scroll"><table><thead><tr><th scope="col">What you see</th><th scope="col">Where it comes from</th></tr></thead><tbody>
+      <tr><td>Measured Raman spectra</td><td>Measured by others. Minerals and inorganic compounds: Raman Open Database. Solvents and reagents: Flanagan and Glavin. Aromatic molecules: Zenodo record 20448730. Curves with many points are thinned for the display.</td></tr>
+      <tr><td>Positions of the measured bands</td><td>Found by a script of this site on these spectra.</td></tr>
+      <tr><td>Structures, vibrations, positions of the calculated bands</td><td>Crystals: calculated by Bagheri and Komsa (PBEsol) and by Li et al. (PBE0). Molecules: calculated by the authors of the Zenodo record (B3LYP). Extracted by a script.</td></tr>
+      <tr><td>Calculated Raman intensities</td><td>PBEsol: computed by this site from the Raman tensors of the source. PBE0: powder intensities given by the source. Molecules: computed by this site from the Raman activities of the source.</td></tr>
+      <tr><td><strong>Infrared intensities</strong></td><td>PBEsol: <strong>computed by this site</strong> from the charges and the vibrations of the source. PBE0 and molecules: calculated by the source. No measured infrared spectrum is shown.</td></tr>
+      <tr><td>Answers to the questions</td><td>Written by a language model and recorded. The numbers inside come from a script.</td></tr>
+    </tbody></table></div>
+
+    <h3 class="part">1. Measured bands</h3>
+    <ul>
+      <li>The curve is smoothed lightly. The background is the lowest value in a window of 120 cm⁻¹, smoothed over the same window.</li>
+      <li>A band is kept when it rises above 6 times the noise and above 1% of the strongest band. Very broad bands and weaker bands can be missed.</li>
+      <li>The part below 30 cm⁻¹ is not used, because the line of the laser is close.</li>
+      <li><strong>Solvents and reagents.</strong> The source gives 100 to 145 spectra of each compound. The curve shown here is their median, without the spectra that have less than half of the highest signal. The detector is noisier above 3150 cm⁻¹. The noise is therefore measured locally, and some weak bands found there can still be noise.</li>
+      <li><strong>Check on the solvents:</strong> the source also publishes a list of bands. The script finds 377 of these 399 bands within 5 cm⁻¹. Tetrahydrofuran is excluded, because its published list is the same as the list of formic acid.</li>
+      <li>The range of each spectrum is stored. "Not observed" is only used inside this range, and it does not mean "absent". The band can be weak, or hidden by the orientation of the crystal.</li>
+    </ul>
+
+    <h3 class="part">2. Calculated Raman bands</h3>
+    <ul>
+      <li>All the sources used density functional theory, harmonic vibrations, and light far from resonance. Crystals are perfect, and molecules are isolated. Overtones are not included.</li>
+      <li>For the PBEsol crystals, the intensity is the average over all the orientations of a powder, 45a² + 7γ², with the thermal factor at 300 K. Here a is the mean polarizability change, and γ is its anisotropy. The result is relative to the strongest band.</li>
+      <li>A measured crystal is linked to a calculation only when the formula and the space group are the same. When the file gives a cell volume and a number of formula units, the two volumes must also agree within 10%. Most files do not give both. 233 of the 1,131 spectra of minerals and inorganic compounds have a calculation.</li>
+      <li>Some compounds, as silicon carbide and cadmium iodide, have several stackings with the same formula and the same space group. The site then says that the choice is not certain, and all the calculations can be selected.</li>
+      <li>The table of the molecules lists the six strongest bands. Vibrations closer than 1 cm⁻¹ are added there.</li>
+      <li>The positions given for the molecules were multiplied by 0.979 below 2000 cm⁻¹ and by 0.9671 above. The source recommends these factors. The crystals are not scaled.</li>
+      <li>One calculation of the PBE0 source, cobalt disulfide, could not be read by the script and is not included. When a calculation has unstable vibrations, the site says so.</li>
+    </ul>
+
+    <h3>Gold systems</h3>
+    <ul>
+      <li>The table holds 28 calculations of 16 systems: complexes, molecules on a cluster of 20 gold atoms, and molecules on a gold surface.</li>
+      <li>DFTB uses the auorg parameters with the D3 dispersion correction. The DFT reference uses the revPBE functional with the D4 correction and a quadruple-zeta basis set.</li>
+      <li>Positions and intensities are copied unchanged from the output files, without a scaling factor. The intensity is the calculated Raman activity. It has no thermal factor, so it differs from the intensities of the crystals.</li>
+      <li>Vibrations below 50 cm⁻¹ are stored and not drawn. In the DFTB and xTB files they include the motions of the whole molecule. A frequency below −30 cm⁻¹ is listed as an unstable vibration.</li>
+      <li>The database has no measured spectrum of these systems. The article compares them with experiments.</li>
+    </ul>
+
+    <h3 class="part">3. Pairing of measured and calculated bands</h3>
+    <ul>
+      <li>Each measured band is paired with one calculated band at most, within a tolerance. The script looks for the largest number of pairs, then for the smallest total distance.</li>
+      <li>The default tolerance of 30 cm⁻¹ was chosen after seeing these data. You can change it.</li>
+      <li>The pairing uses positions only. When a compound has many vibrations, as brookite, quartz or an aromatic molecule, some pairs occur by chance.</li>
+      <li>To compare measured spectra, bands closer than 8 cm⁻¹ form one group. This value is a choice, and it can join two close bands.</li>
+      <li>No percentage of reliability is given, because it has not been tested on enough minerals.</li>
+    </ul>
+
+    <h3 class="part">4. Moving structures</h3>
+    <ul>
+      <li>For the PBEsol crystals, the displacement of each atom is its part of the eigenvector, divided by the square root of its mass. The PBE0 source gives the displacements directly. The source of the molecules does not give them, so the molecules do not move.</li>
+      <li>Check, for every crystal shown: the three acoustic vibrations move all the atoms together, as they must.</li>
+      <li>Lines between atoms are drawn from the distances. They are a help for the eye, and not a result of the calculation.</li>
+      <li>The size of the motion is exaggerated on the screen. The speed is the same for every vibration.</li>
+    </ul>
+
+    <h3 class="part" id="m-ir" tabindex="-1">5. Calculated infrared bands</h3>
+    <p>A vibration absorbs infrared light when it changes the electric dipole of the crystal. The data of Bagheri and Komsa contain what is needed to calculate this change, although their article is about Raman. This site computed the infrared intensities in four steps. This part concerns the PBEsol crystals. The two other sources give their own infrared intensities.</p>
+    <ol>
+      <li><strong>Charges.</strong> The source gives the Born effective charge Z* of each symmetry-independent atom. It tells how the dipole changes when the atom moves. The symmetry operations of the crystal give the charges of the other atoms.</li>
+      <li><strong>Motion.</strong> The displacement of each atom is e / √m, as for the moving structures.</li>
+      <li><strong>Intensity.</strong> The changes of dipole of all the atoms are added, then squared:
+        <p class="formula">I = Σ<sub>α</sub> [ Σ<sub>i,β</sub> Z*<sub>i,αβ</sub> e<sub>i,β</sub> / √m<sub>i</sub> ]²</p>
+        Here i is an atom, and α and β are the directions x, y and z. The sum over α corresponds to a powder.</li>
+      <li><strong>Scale.</strong> Vibrations of equal frequency by symmetry are added. The result is relative to the strongest infrared band of the same crystal.</li>
+    </ol>
+    <p><strong>Checks, for the 54 crystals where the charges are given:</strong></p>
+    <ul>
+      <li>The charges of all the atoms add up to zero, as they must in a neutral crystal.</li>
+      <li>Every vibration that the source marks as not active in infrared gets an intensity of zero. The source found this activity by symmetry, without the charges, so this is an independent check.</li>
+    </ul>
+    <p><strong>Limits:</strong></p>
+    <ul>
+      <li><strong>No measured infrared spectrum is in the database.</strong> The calculated infrared bands are therefore not tested here. For the carbonates and nitrates, the handbook regions give a first, wide comparison.</li>
+      <li>The positions are those of the transverse vibrations. The electric field that splits strong infrared vibrations is not included. A measured band of a powder can be broader, and shifted to a higher position.</li>
+      <li>The source does not say in which order the two directions of the charges are written. For 44 of the 54 crystals, the other order would change an intensity by 5% of the strongest band at most. For the 10 others the change can reach 35%, and the site says so.</li>
+      <li>Low vibrations of rutile near 60 to 100 cm⁻¹ depend strongly on the functional. Their positions need special caution.</li>
+    </ul>
+
+    <h3 class="part">6. Recorded answers</h3>
+    <p>The language model wrote the text of the answers. A script computed the numbers from the database and placed them in the text. The model did not calculate them. The search of the librarian runs live, and the conclusion is recorded.</p>
   </section>
 
   <section id="about" aria-labelledby="h-about" hidden>
@@ -82,23 +238,19 @@
     <ol>
       <li>The <strong>librarian</strong> turns the question into searches. It returns records and does not interpret them.</li>
       <li>The <strong>analyzer</strong> draws a conclusion from these records, and gives its limits.</li>
-      <li>If evidence is missing, it <strong>requests</strong> a quick analysis, a calculation, or a measurement.</li>
+      <li>If evidence is missing, it writes a <strong>request</strong> for a quick analysis, a calculation, or a measurement. The request says what to do, and how each result would be read.</li>
       <li>The result <strong>returns</strong> to the database as a new record.</li>
     </ol>
-    <p>The answers of the language model are recorded. The searches, the spectra and the comparisons run live in your browser. The requests marked "open" have not been sent or performed.</p>
-    <h3>Method and limits</h3>
-    <ul>
-      <li>Measured bands are found automatically after removal of the baseline. Very broad bands and bands below 1% of the strongest one can be missed.</li>
-      <li>A measured band is paired with a calculated mode, one to one, within a tolerance. The default of 30 cm⁻¹ was chosen after seeing these data. You can change it.</li>
-      <li>The pairing uses positions only. When a mineral has many modes, as brookite or quartz, some pairs occur by chance.</li>
-      <li>"Not observed" does not mean "absent". The band can be weak, or hidden by the orientation of the crystal.</li>
-      <li>The calculations are harmonic, for a perfect crystal, far from resonance. They do not include overtones.</li>
-      <li>No percentage of reliability is given, because it has not been tested on enough minerals.</li>
-    </ul>
+    <p>The answers of the language model are recorded. The searches, the spectra and the comparisons run live in your browser. The requests marked "open" have not been sent or performed. They are examples, and the visitor has nothing to do.</p>
+    <p>The details are in <a href="#method">Method</a>.</p>
     <h3>Sources</h3>
     <ul>
-      <li>Calculated spectra: Bagheri, M., &amp; Komsa, H.-P. (2023). High-throughput computation of Raman spectra from first principles. <em>Scientific Data, 10</em>, 80. <a href="https://doi.org/10.1038/s41597-023-01988-5">Article</a>, <a href="https://doi.org/10.24435/materialscloud:pg-h3">data</a>. These authors already compared their calculations with measured spectra of four minerals. Positions were extracted and intensities recomputed for this site.</li>
-      <li>Measured spectra: <a href="https://solsa.crystallography.net/rod/">Raman Open Database</a>. Each spectrum gives its authors, its article and its conditions of use.</li>
+      <li>Calculated crystals, PBEsol: Bagheri, M., &amp; Komsa, H.-P. (2023). High-throughput computation of Raman spectra from first principles. <em>Scientific Data, 10</em>, 80. <a href="https://doi.org/10.1038/s41597-023-01988-5">Article</a>, <a href="https://doi.org/10.24435/materialscloud:pg-h3">data</a>. These authors already compared their calculations with measured spectra of four minerals. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: positions, structures and vibrations were extracted, and Raman and infrared intensities were computed, for this site.</li>
+      <li>Calculated crystals, PBE0: Li et al. (2024). A database of computed Raman spectra of inorganic compounds with accurate hybrid functionals. <em>Scientific Data, 11</em>, 105. <a href="https://doi.org/10.1038/s41597-024-02924-x">Article</a>, <a href="https://github.com/caneparesearch/project_Raman">data</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: positions, structures, vibrations and intensities were extracted.</li>
+      <li>Gold systems, calculated: Tetenoire, A., Raghavan Kannan, V., Kepenekian, M., &amp; Fihey, A. (2026). Fast and accurate simulation of Raman spectra of gold-organic systems. <em>Physical Chemistry Chemical Physics, 28</em>(41), 25845–25853. <a href="https://doi.org/10.1039/d6cp02208a">Article</a>, <a href="https://doi.org/10.5281/zenodo.20639302">data</a>. License: <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>. Changes: none. Frequencies and intensities are an unchanged extract.</li>
+      <li>Aromatic molecules, calculated and measured: <em>Harmonic infrared and Raman spectra of fused polycyclic aromatic hydrocarbon isomers with one to ten rings</em> (2026). <a href="https://zenodo.org/records/20448730">Zenodo record</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: the six strongest bands of each molecule were kept, with scaled positions, and Raman intensities were computed. The infrared spectra of another institution in this record are not used.</li>
+      <li>Solvents and reagents, measured: Flanagan, A. R., &amp; Glavin, F. G. (2025). Open-source Raman spectra of chemical compounds for active pharmaceutical ingredient development. <em>Scientific Data</em>. <a href="https://doi.org/10.1038/s41597-025-04848-6">Article</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: median of the spectra of each compound.</li>
+      <li>Minerals and inorganic compounds, measured: <a href="https://solsa.crystallography.net/rod/">Raman Open Database</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Some files also ask to cite the article. Each spectrum gives its authors, its article and the statement of its file.</li>
       <li>Regions of the chemical groups: Socrates, G. (2001). <em>Infrared and Raman Characteristic Group Frequencies</em>. Wiley.</li>
     </ul>
     <h3>Use of generative AI</h3>
@@ -106,6 +258,10 @@
   </section>
 </main>
 <footer class="small">No cookie, no tracker, no external script.</footer>
+<script src="viewer.js"></script>
+<script src="infrared.js"></script>
+<script src="compare.js"></script>
+<script src="gold.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

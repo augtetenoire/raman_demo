@@ -3,15 +3,17 @@ A small demonstrator on public data. For each Raman band expected in a compound,
 
 The observation (a measured spectrum and its range) is kept separate from the interpretation (calculated modes and symmetry).
 
-It is a proof of concept of a database that can be questioned: a librarian finds the records, an analyzer draws a conclusion, and missing evidence becomes a request. The answers of the language model are recorded. The searches and the comparisons run live in the browser.
+It is a proof of concept of a database that can be questioned: a librarian finds the records, an analyzer draws a conclusion, and an advisor proposes what to do when evidence is missing. The answers of the language model are recorded. The searches and the comparisons run live in the browser.
 
 Measured spectra can be superimposed, and the calculated vibrations are shown moving in the crystal.
 
-Infrared bands are calculated, by the source or by this site. They are not measured.
+Three kinds of error are kept apart: the error of the extraction (page "Check values", similar to a captcha), the scatter of the measurements, and the reliability of each assignment (rules on independent evidence).
 
-Content: 1,169 measured Raman spectra (1,131 of minerals and inorganic compounds, 32 of solvents and reagents, 6 of aromatic molecules), 5,259 calculated crystals 4,253 calculated molecules, and 28 calculations of gold systems with four methods.
+Two random forests are tested on compounds that they never saw: one names the chemical family from the Raman bands, and one predicts the measured position of a calculated band, with an interval. The second one is not proven better than a simple scaling factor. The page "Prediction" also groups the spectra that look alike (k-means), and shows which bands separate the chemical families (principal component analysis).
 
-**Status:** fourth version. The recorded answers are not yet checked by a chemist.
+Content: 1,169 measured Raman spectra (1,131 of minerals and inorganic compounds, 32 of solvents and reagents, 6 of aromatic molecules), 5,259 calculated crystals, 6 calculated aromatic molecules, and 28 calculations of gold systems with four methods (in `docs/data/gold.json`, not shown on the pages).
+
+**Status:** fifth version. The recorded answers and the known answers of "Check values" are not yet checked by a chemist.
 
 ## Content
 - `docs/`: the website (static). `docs/data/`: the database, in JSON
@@ -19,12 +21,17 @@ Content: 1,169 measured Raman spectra (1,131 of minerals and inorganic compounds
 - `raw/`: place for the downloaded files, not included here
 
 ## Rebuild the database
-Put the downloaded archives, without extracting them, in `raw/computed/`, `raw/rod/`, `raw/solvent/`, `raw/harmonic_raman/`, `raw/raman_auguste/` and `raw/second_functional/`. The file names are in `scripts/03_build_database.py` and `scripts/sources.py`. Then run, with Python, numpy, scipy, ase and openpyxl:
+Put the downloaded archives, without extracting them, in `raw/computed/`, `raw/rod/`, `raw/solvent/`, `raw/harmonic_raman/`, `raw/raman_auguste/` and `raw/second_functional/`. The file names are in `scripts/03_build_database.py` and `scripts/sources.py`. Then run, with Python, numpy, scipy, ase, scikit-learn and openpyxl:
 ```
 python scripts/03_build_database.py
 python scripts/05_structures.py
 python scripts/07_gold.py
 python scripts/04_answers.py
+python scripts/08_reliability.py
+python scripts/09_prediction.py family
+python scripts/09_prediction.py position
+python scripts/09_prediction.py map
+python scripts/10_check_items.py
 ```
 `scripts/01_extract_targets.py` and `scripts/02_go_no_go.py` were used for the first test, on seven phases: effect of the tolerance, and number of matches that occur by chance.
 

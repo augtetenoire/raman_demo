@@ -17,14 +17,14 @@ async function structureOf(id) { if (id && DB.have.has(id) && !V3.data[id]) { tr
 function setStructure(id) {
   const s = id ? V3.data[id] : null;
   $('view3d').hidden = !s; $('no3d').hidden = !!s;
-  if (!s) { V3.id = null; cancelAnimationFrame(V3.raf); V3.raf = 0; drawInfrared(); return; }
+  if (!s) { V3.id = null; cancelAnimationFrame(V3.raf); V3.raf = 0; return; }
   if (V3.id === id) return;
   V3.id = id; V3.rot = START; V3.zoom = 1; V3.comp = 0;
   const P = s.atoms.map(a => a.slice(1, 4)), c = s.cell ? [0, 1, 2].map(i => (s.cell[0][i] + s.cell[1][i] + s.cell[2][i]) / 2) : [0, 0, 0], src = SOURCE[s.method], still = !s.modes[0].u;
   if (!s.cell) V3.rot = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   $('moves').hidden = still; $('static').hidden = !still;
   V3.center = c; V3.radius = Math.max(...P.map(p => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))) + .9;
-  $('mode').innerHTML = s.modes.map((m, i) => `<option value="${i}">${m.f.toFixed(0)} cm⁻¹, ${esc(m.label || 'no label')}, ${m.raman === 1 ? 'Raman active' : m.raman === -1 ? 'Raman activity unknown' : m.ir ? 'infrared only' : 'silent'}</option>`).join('');
+  $('mode').innerHTML = s.modes.map((m, i) => `<option value="${i}">${m.f.toFixed(0)} cm⁻¹, ${esc(m.label || 'no label')}, ${m.raman === 1 ? 'Raman active' : m.raman === -1 ? 'Raman activity unknown' : 'not active in Raman'}</option>`).join('');
   $('s-info').innerHTML = `${sub(s.formula)}, ${s.cell ? `space group ${esc(s.sg_name)} (${s.sg}). ${esc(s.cell_kind)}: a = ${s.lengths[0].toFixed(3)}, b = ${s.lengths[1].toFixed(3)}, c = ${s.lengths[2].toFixed(3)} Å` : 'isolated molecule'}. This is the calculated structure of record ${esc(id)} (${esc(src.functional)}), from <a href="${src.data}">${src.short}</a>.${s.method === 'PBEsol' ? ` The identifier leads to the <a href="https://next-gen.materialsproject.org/materials/${esc(id)}">Materials Project page</a>.` : ''}${s.unstable && s.unstable.length ? ` <strong>Caution:</strong> this calculation has ${count(s.unstable.length, 'unstable vibration')}, not shown here. The perfect crystal is then not the most stable structure for this functional.` : ''}`;
   $('atoms-key').innerHTML = [...new Set(s.atoms.map(a => a[0]))].map(e => `<span><i style="background:${look(e)[0]}"></i>${e}, ${s.look[e][2]}</span>`).join('');
   const best = s.modes.filter(m => m.raman === 1), strong = mat && mat.bands.reduce((a, b) => (b[1] || 0) > (a[1] || 0) ? b : a);
@@ -34,8 +34,8 @@ function setMode(m, comp = 0) {
   const s = V3.data[V3.id]; if (!s || !m) return;
   V3.mode = m; V3.comp = comp; $('mode').value = s.modes.indexOf(m);
   const nu = m.u ? m.u.length : 1; $('comp').hidden = nu < 2; $('comp').textContent = `Show the next vibration of the same frequency (${comp + 1} of ${nu})`;
-  $('mode-info').innerHTML = `<strong>Vibration calculated at ${m.f} cm⁻¹${m.label ? ', symmetry ' + esc(m.label) : ''}.</strong>${m.share ? ` Share of each element in the motion: ${moving(m)}.` : ''} ${m.raman === 1 ? 'It is active in Raman.' : m.raman === -1 ? 'Its Raman activity is unknown.' : m.share ? 'It is not active in Raman, so no Raman band is expected at this position.' : 'Its calculated Raman intensity is negligible.'}${m.ir ? ` It is active in infrared${m.v === null ? '.' : `, with a calculated intensity of ${percent(m.v)} of the strongest infrared band.`}` : m.share ? ' It is not active in infrared.' : ' Its calculated infrared intensity is negligible.'}`;
-  render3d(); loop3d(); drawInfrared();
+  $('mode-info').innerHTML = `<strong>Vibration calculated at ${m.f} cm⁻¹${m.label ? ', symmetry ' + esc(m.label) : ''}.</strong>${m.share ? ` Share of each element in the motion: ${moving(m)}.` : ''} ${m.raman === 1 ? 'It is active in Raman.' : m.raman === -1 ? 'Its Raman activity is unknown.' : m.share ? 'It is not active in Raman, so no Raman band is expected at this position.' : 'Its calculated Raman intensity is negligible.'}`;
+  render3d(); loop3d();
 }
 function render3d() {
   const s = V3.data && V3.data[V3.id], cv = $('cv'); if (!s || !cv.clientWidth) return;
@@ -82,7 +82,7 @@ function render3d() {
   g.globalAlpha = 1;
 }
 function loop3d() {
-  cancelAnimationFrame(V3.raf); V3.raf = 0; $('play').textContent = V3.play ? 'Pause' : 'Play'; V3.last = 0;
+  cancelAnimationFrame(V3.raf); V3.raf = 0; $('play').hidden = !V3.mode.u; $('play').textContent = V3.play ? '❚❚ Pause' : '▶ Play'; V3.last = 0;
   if (!V3.play || !V3.mode.u) return;
   const step = t => {
     if (!V3.play || $('spectra').hidden || !V3.id) { V3.raf = 0; return; }

@@ -2,7 +2,6 @@
 spectra.json     one record per measured spectrum: source, conditions, range, observed bands
 curves/<id>.json the measured curve
 calculated.json  all calculated crystals (PBEsol and PBE0): Raman-active or unknown modes
-molecules.json   calculated aromatic molecules: strongest Raman and infrared bands
 phases.json      the calculations that have a measured spectrum, preloaded by the site
 assignments.json interpretation, kept apart from the observations, with author and method
 raw/computed/matched.json (not public): complete records of these calculations, for 05_structures.py"""
@@ -79,7 +78,11 @@ def LIC(t):
 def number(v):
     m = re.match(r'[\d.]+', v or ''); return float(m[0]) if m else None
 def value(t, q):
-    v = R.tag(t, q); return None if v in (None, '?', '.', ';') else v
+    """Value of a tag. Some files have a missing line break, so that the next tag is glued to the value: it is cut."""
+    v = R.tag(t, q)
+    if v == ';': m = re.search(r'^' + re.escape(q) + r'\s*\n;\s*\n(.*?)\n;', t, re.M | re.S); v = ' '.join(m[1].split()) if m else None
+    if v: v = re.sub(r"'?_+(raman|chemical|rod)_\w.*$", '', v).strip().strip("'").strip()
+    return None if v in (None, '', '?', '.', ';') else v
 left, novol, removed = [], 0, 0
 for k, s in sorted(R.read_rod().items()):
     t = texts[k]; T = lambda q: value(t, q); D = '_raman_measurement_device.'
@@ -98,10 +101,10 @@ for k, s in sorted(R.read_rod().items()):
     mineral = T('_chemical_name_mineral')
     note = [f'The file starts at {start:.0f} cm-1. The part below {LOW:.0f} cm-1 is not used, because the line of the laser is there.'] if start < 0 else []
     if sum(c['method'] == 'PBEsol' for c in cand) > 1: note.append('Several calculated crystals have this formula and this space group. The one of this sample is not known. The first is shown, and the others can be chosen.')
-    name = mineral.capitalize() if mineral else T('_chemical_name_common') or T('_chemical_name_systematic') or (form or 'Unnamed').replace(' ', '')
+    name = mineral.capitalize() if mineral else T('_chemical_name_common') or (lambda v: v if v and not re.search(r'\d\.\d', v) else None)(T('_chemical_name_systematic')) or (form or 'Unnamed').replace(' ', '')
     if re.match(r'[a-z]{3}', name): name = name[0].upper() + name[1:]
     spectra.append({'id': k, 'kind': 'mineral', 'mineral': name, 'note': ' '.join(note) or None, 'formula': form or '', 'sg': s['sg'],
-        'sg_name': T('_symmetry_space_group_name_H-M'), 'sample': (T('_chemical_compound_source') or '').split("'")[0], 'laser_nm': number(s['nm']),
+        'sg_name': T('_symmetry_space_group_name_H-M'), 'sample': T('_chemical_compound_source') or '', 'laser_nm': number(s['nm']),
         'device': T(D + 'model'), 'place': T(D + 'location'), 'resolution': T(D + 'resolution'),
         'temperature_K': T('_raman_measurement.temperature'), 'baseline_corrected': T('_raman_measurement.baseline_correction'),
         'range': [float(g[0]), float(g[-1])], 'bands': bandlist(px, pi), 'calculated': [c['id'] for c in cand], 'flag': FLAGS.get(k),
@@ -128,23 +131,12 @@ for n, s in enumerate(Q.solvents(), 1):
     curve(k, s['x'], s['y'])
 
 # --- aromatic molecules
-z = zipfile.ZipFile(Q.PAH); mol = []; info = {}
+z = zipfile.ZipFile(Q.PAH); info = {}
 TITLE = 'Harmonic infrared and Raman spectra of fused polycyclic aromatic hydrocarbon isomers with one to ten rings'
-def best(g, v, w=6):
-    """Strongest bands. Vibrations closer than 1 cm-1 are added, as for equal frequencies by symmetry."""
-    G = []
-    for j in np.argsort(g):
-        if G and g[j] - G[-1][0] < 1: G[-1][1] += v[j]
-        else: G.append([float(g[j]), float(v[j])])
-    top = max(q[1] for q in G); return sorted([round(a, 1), round(b / top, 3)] for a, b in sorted(G, key=lambda q: -q[1])[:w] if b > .002 * top)
 for r in Q.pah_list(z):
     i = r['molecule_id'].replace('_T_', '_'); n = collections.Counter()
     for e, q in re.findall(r'([A-Z][a-z]?)(\d*)', r['stoichiometry']): n[e] += int(q or 1)
-    g, a, b = Q.pah_bands(z, i)
     info[i] = {'id': i, 'method': 'B3LYP', 'formula': hill(n), 'rings': int(r['n_rings']), 'shape': r['topology'].replace('_', ' ')}
-    mol.append({**info[i], 'raman': best(g, a), 'ir': best(g, b)})
-dump({'source': {'citation': TITLE + ' (2026). Zenodo.', 'data': 'https://zenodo.org/records/20448730', 'license': 'CC BY 4.0'},
-      'method': 'B3LYP-D3(BJ)/def2-TZVP, isolated molecule, harmonic. Positions multiplied by 0.979 below 2000 cm-1 and 0.9671 above, as recommended by the source. Six strongest bands.', 'materials': mol}, 'molecules.json')
 for i, file, day, x, y in Q.pah_measured(z):
     k = i.replace('PAH_', 'EXP_'); px, pi, g, _ = R.peaks(x, y); f, a, b = Q.pah_bands(z, i)
     c = {**info[i], 'sg': None, 'sg_name': None, 'bands': [[round(float(f[j]), 1), round(float(a[j]), 4), 1, 1] for j in np.argsort(f) if a[j] > .002]}
@@ -161,4 +153,4 @@ dump({'source': SRC, 'materials': [{**c, 'name': n} for c, n in used.values()]},
 json.dump({'names': {i: n for i, (c, n) in used.items()}, 'records': {i: raw[i] for i in used if i in raw}}, open('raw/computed/matched.json', 'w'))
 ids = {s['id'] for s in spectra}; assert len(ids) == len(spectra)
 print('curves without a record', [f for f in os.listdir(OUT + 'curves') if f[:-5] not in ids])
-print('spectra', len(spectra), collections.Counter(s['kind'] for s in spectra), 'phases', collections.Counter(c['method'] for c, _ in used.values()), 'molecules', len(mol), 'assignments', len(assign))
+print('spectra', len(spectra), collections.Counter(s['kind'] for s in spectra), 'phases', collections.Counter(c['method'] for c, _ in used.values()), 'assignments', len(assign))

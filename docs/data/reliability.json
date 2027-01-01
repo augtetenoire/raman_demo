@@ -1,0 +1,37 @@
+{
+ "counts": {
+  "partial": 831,
+  "insufficient": 662,
+  "strong": 166
+ },
+ "reasons": {
+  "no handbook region and no second calculation supports it": 152,
+  "no other sample shows this band": 662,
+  "several calculated vibrations are close to this band": 660,
+  "found in other samples, one calculated vibration only, and inside the region of the handbook": 45,
+  "found in other samples, one calculated vibration only, and confirmed by a second functional": 121,
+  "most of the other samples do not show this band": 19
+ },
+ "rules": {
+  "same_band": 8.0,
+  "tolerance": 30.0
+ },
+ "between_samples": {
+  "pairs": 11430,
+  "compounds": 131,
+  "median": 2.0,
+  "p95": 11.0,
+  "median_of_compounds": 3.0
+ },
+ "between_laboratories": {
+  "pairs": 2638,
+  "compounds": 73,
+  "median": 2.0,
+  "p95": 11.0,
+  "median_of_compounds": 4.0
+ },
+ "places": [
+  "Arizona University",
+  806
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "model": "Claude Opus 5.6 (Anthropic)",
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "how": "The same model acted as librarian and as analyzer, during the construction of the site. Its answers were recorded and edited into this form. The numbers were computed by a script from the database.",
  "checked": "Not yet checked by a chemist",
  "counts": {
@@ -9,9 +9,7 @@
   "assignments": 1659,
   "analyses": 5,
   "literature": 7,
-  "molecules": 4253,
-  "gold": 28,
-  "ir": 1710
+  "gold": 28
  },
  "items": [
   {
@@ -21,7 +19,7 @@
    "answer": [
     "Andradite is a garnet, Ca₃Fe₂(SiO₄)₃. The database holds 22 measured spectra of 11 samples. Each sample was measured with two lasers, 532 and 780 nm, on the same type of instrument, at 300 K. The same experiment does not need to be repeated.",
     "The main bands are known. 9 bands appear in at least three quarters of the spectra, near 174, 234, 316, 369, 452, 517, 817, 875, 997 cm-1.",
-    "Three things were not measured: the region above 1303 cm-1, other temperatures, and the effect of the orientation of the crystal. The database also has no measured infrared spectrum.",
+    "Three things were not measured: the region above 1303 cm-1, other temperatures, and the effect of the orientation of the crystal.",
     "The database has no calculation of andradite, and no calculated crystal with the space group of garnets. The bands therefore have no assignment. A calculation is the most useful next step, more than a new measurement in the same conditions."
    ],
    "plan": [
@@ -117,7 +115,7 @@
      "type": "Calculation",
      "status": "open",
      "missing": "The Raman spectrum of pure andradite, with the motion of each vibration.",
-     "action": "Start from the cubic structure of the files, 80 atoms in the primitive cell. The iron atoms are magnetic, so test at least two magnetic orders, and use a hybrid functional or a correction for the d electrons. Relax the crystal, then calculate the vibrations and the Raman and infrared intensities.",
+     "action": "Start from the cubic structure of the files, 80 atoms in the primitive cell. The iron atoms are magnetic, so test at least two magnetic orders, and use a hybrid functional or a correction for the d electrons. Relax the crystal, then calculate the vibrations and the Raman intensities.",
      "who": "A person with a DFT code",
      "read": [
       "The calculated bands match the 9 common bands: they can be assigned.",
@@ -583,9 +581,9 @@
      "result": null
     },
     {
-     "type": "Measurement",
+     "type": "Direct test",
      "status": "open",
-     "missing": "A proof that carbon is involved.",
+     "missing": "A proof that carbon is involved. The handbook and two calculations leave a doubt, so this last and most expensive step is justified.",
      "action": "Measure calcite enriched in carbon-13, in Raman and in infrared.",
      "who": "A laboratory with the sample",
      "read": [

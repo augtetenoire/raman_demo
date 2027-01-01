@@ -1,0 +1,964 @@
+{
+"note": "Real sources. Values with the origin \"altered\" were changed on purpose. The second reader is simulated.",
+"checked": "The known answers were chosen by a script, and not yet checked by a chemist.",
+"first_round": [
+"C01",
+"C36",
+"C08",
+"C27",
+"C43"
+],
+"extraction": [
+{
+"type": "Chart",
+"tested": 399,
+"errors": 22,
+"how": "Bands published for 31 solvents and reagents, and not found by the script within 5 cm-1. Some published bands may also be wrong."
+},
+{
+"type": "Text",
+"tested": 4507,
+"errors": 24,
+"how": "Four fields of the files of the Raman Open Database, read by the first version of the script, and compared with a second reading rule. These errors are corrected."
+},
+{
+"type": "Table",
+"tested": 0,
+"errors": null,
+"how": "Not tested."
+},
+{
+"type": "Handwriting",
+"tested": 0,
+"errors": null,
+"how": "Not tested. The database has no handwritten source."
+}
+],
+"items": [
+{
+"id": "C01",
+"type": "chart",
+"spectrum": "1000172",
+"name": "Moissanite",
+"value": 968,
+"window": [
+898.0,
+1038.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C02",
+"type": "chart",
+"spectrum": "1000539",
+"name": "Catapleiite",
+"value": 933,
+"window": [
+863.0,
+1003.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C03",
+"type": "chart",
+"spectrum": "1000450",
+"name": "Celsian",
+"value": 508,
+"window": [
+438.0,
+578.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C04",
+"type": "chart",
+"spectrum": "1000320",
+"name": "Gelosaite",
+"value": 1054,
+"window": [
+984.0,
+1124.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C05",
+"type": "chart",
+"spectrum": "3500004",
+"name": "Calcium peroxide",
+"value": 840,
+"window": [
+770.0,
+910.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C06",
+"type": "chart",
+"spectrum": "1000217",
+"name": "Bindheimite",
+"value": 512,
+"window": [
+442.0,
+582.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C07",
+"type": "chart",
+"spectrum": "1000502",
+"name": "Babingtonite",
+"value": 340,
+"window": [
+270.0,
+410.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C08",
+"type": "chart",
+"spectrum": "1000010",
+"name": "Kapellasite",
+"value": 559,
+"window": [
+489.0,
+629.0
+],
+"truth": null,
+"origin": "script",
+"second": "no",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C09",
+"type": "chart",
+"spectrum": "1000216",
+"name": "Akatoreite",
+"value": 657,
+"window": [
+587.0,
+727.0
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The mark is at the top of a clear band."
+},
+{
+"id": "C10",
+"type": "chart",
+"spectrum": "1000055",
+"name": "Hydroxylherderite",
+"value": 553,
+"window": [
+483.0,
+623.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 588 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C11",
+"type": "chart",
+"spectrum": "1000212",
+"name": "Narsarsukite",
+"value": 233,
+"window": [
+163.0,
+303.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 268 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C12",
+"type": "chart",
+"spectrum": "8100057",
+"name": "Arsenic trioxide",
+"value": 233,
+"window": [
+163.0,
+303.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 268 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C13",
+"type": "chart",
+"spectrum": "1000412",
+"name": "Cahnite",
+"value": 806,
+"window": [
+736.0,
+876.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 841 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C14",
+"type": "chart",
+"spectrum": "1000142",
+"name": "Conichalcite",
+"value": 869,
+"window": [
+799.0,
+939.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 834 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C15",
+"type": "chart",
+"spectrum": "2200007",
+"name": "Penikisite",
+"value": 1048,
+"window": [
+978.0,
+1118.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 1018 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C16",
+"type": "chart",
+"spectrum": "1000612",
+"name": "Triberyllium dialuminium catena-silicate",
+"value": 364,
+"window": [
+294.0,
+434.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 399 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C17",
+"type": "chart",
+"spectrum": "1000237",
+"name": "Andradite",
+"value": 452,
+"window": [
+382.0,
+522.0
+],
+"truth": null,
+"origin": "script",
+"second": "yes",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C18",
+"type": "chart",
+"spectrum": "1000072",
+"name": "Ankinovichite",
+"value": 466,
+"window": [
+396.0,
+536.0
+],
+"truth": null,
+"origin": "script",
+"second": "no",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C19",
+"type": "chart",
+"spectrum": "1000144",
+"name": "Lavenite",
+"value": 551,
+"window": [
+481.0,
+621.0
+],
+"truth": null,
+"origin": "script",
+"second": "yes",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C20",
+"type": "chart",
+"spectrum": "1000032",
+"name": "Laueite",
+"value": 289,
+"window": [
+219.0,
+359.0
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The script found this band at 259 cm-1. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C21",
+"type": "chart",
+"spectrum": "1000571",
+"name": "Benitoite",
+"value": 749,
+"window": [
+679.0,
+819.0
+],
+"truth": null,
+"origin": "script",
+"second": "yes",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C22",
+"type": "chart",
+"spectrum": "8100017",
+"name": "Alamosite",
+"value": 678,
+"window": [
+608.0,
+748.0
+],
+"truth": null,
+"origin": "script",
+"second": "no",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C23",
+"type": "chart",
+"spectrum": "1000096",
+"name": "Segelerite",
+"value": 842,
+"window": [
+772.0,
+912.0
+],
+"truth": null,
+"origin": "script",
+"second": "no",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C24",
+"type": "chart",
+"spectrum": "2100028",
+"name": "Amicite",
+"value": 327,
+"window": [
+257.0,
+397.0
+],
+"truth": null,
+"origin": "script",
+"second": "no",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C25",
+"type": "chart",
+"spectrum": "1000186",
+"name": "Almandine",
+"value": 212,
+"window": [
+142.0,
+282.0
+],
+"truth": null,
+"origin": "script",
+"second": "yes",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C26",
+"type": "chart",
+"spectrum": "1000420",
+"name": "Arsentsumebite",
+"value": 338,
+"window": [
+268.0,
+408.0
+],
+"truth": null,
+"origin": "script",
+"second": "yes",
+"note": "The band is weak. Nobody knows the right answer with certainty, so a second reader is needed."
+},
+{
+"id": "C27",
+"type": "chart",
+"spectrum": "SOL29",
+"name": "Tetrahydrofuran",
+"value": 1398,
+"window": [
+1328.0,
+1468.0
+],
+"truth": "no",
+"origin": "published",
+"second": null,
+"note": "Real case. The source publishes this band for tetrahydrofuran. Its list is the same as the list of formic acid, and the measured curve shows no band there."
+},
+{
+"id": "C28",
+"type": "chart",
+"spectrum": "SOL29",
+"name": "Tetrahydrofuran",
+"value": 1660,
+"window": [
+1590.0,
+1730.0
+],
+"truth": "no",
+"origin": "published",
+"second": null,
+"note": "Real case. The source publishes this band for tetrahydrofuran. Its list is the same as the list of formic acid, and the measured curve shows no band there."
+},
+{
+"id": "C29",
+"type": "chart",
+"spectrum": "SOL29",
+"name": "Tetrahydrofuran",
+"value": 2782,
+"window": [
+2712.0,
+2852.0
+],
+"truth": "no",
+"origin": "published",
+"second": null,
+"note": "Real case. The source publishes this band for tetrahydrofuran. Its list is the same as the list of formic acid, and the measured curve shows no band there."
+},
+{
+"id": "C30",
+"type": "text",
+"spectrum": "1000504",
+"name": "Bottinoite",
+"field": "Wavelength of the laser",
+"value": "532 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.5",
+"_raman_measurement_device.excitation_laser_type other",
+"_raman_measurement_device.excitation_laser_wavelength 532",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C31",
+"type": "text",
+"spectrum": "1000094",
+"name": "Lemoynite",
+"field": "Resolution",
+"value": "4 cm-1",
+"lines": [
+"_raman_measurement_device.excitation_laser_wavelength 780",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4",
+"_raman_measurement_device.power_on_sample 12",
+"_raman_measurement_device.direction_polarization unoriented"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C32",
+"type": "text",
+"spectrum": "3500192",
+"name": "Gadolina",
+"field": "Instrument",
+"value": "Aramis",
+"lines": [
+"_raman_measurement_device.location 'University of Trento'",
+"_raman_measurement_device.company Horiba",
+"_raman_measurement_device.model  Aramis",
+"_raman_measurement_device.optics_type microscope",
+"_raman_measurement_device.microscope_system dispersive"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C33",
+"type": "text",
+"spectrum": "1000230",
+"name": "Hydroxylherderite",
+"field": "Wavelength of the laser",
+"value": "532 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.5",
+"_raman_measurement_device.excitation_laser_type other",
+"_raman_measurement_device.excitation_laser_wavelength 532",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C34",
+"type": "text",
+"spectrum": "8100028",
+"name": "Corundum",
+"field": "Resolution",
+"value": "4 cm-1",
+"lines": [
+"_raman_measurement_device.excitation_laser_wavelength 532",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4",
+"_raman_measurement_device.power_on_sample 15",
+"_raman_measurement_device.direction_polarization unoriented"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C35",
+"type": "text",
+"spectrum": "1000564",
+"name": "Charoite",
+"field": "Instrument",
+"value": "Nicolet Almega XR",
+"lines": [
+"_raman_measurement_device.location 'Arizona University'",
+"_raman_measurement_device.company 'Thermo Scientific'",
+"_raman_measurement_device.model  'Nicolet Almega XR'",
+"_raman_measurement_device.optics_type microscope",
+"_raman_measurement_device.microscope_system dispersive"
+],
+"line": 2,
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the file."
+},
+{
+"id": "C36",
+"type": "text",
+"spectrum": "1000313",
+"name": "Krausite",
+"field": "Wavelength of the laser",
+"value": "780 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.5",
+"_raman_measurement_device.excitation_laser_type other",
+"_raman_measurement_device.excitation_laser_wavelength 532",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 532. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C37",
+"type": "text",
+"spectrum": "4020000",
+"name": "Jeanbandyite",
+"field": "Resolution",
+"value": "7 cm-1",
+"lines": [
+"_raman_measurement_device.excitation_laser_wavelength 780",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4",
+"_raman_measurement_device.power_on_sample 12",
+"_raman_measurement_device.direction_polarization unoriented"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 4. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C38",
+"type": "text",
+"spectrum": "3500241",
+"name": "K (Mn O4)",
+"field": "Wavelength of the laser",
+"value": "532 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.50",
+"_raman_measurement_device.excitation_laser_type helium-neon",
+"_raman_measurement_device.excitation_laser_wavelength 633",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 1"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 633. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C39",
+"type": "text",
+"spectrum": "2310012",
+"name": "Changoite",
+"field": "Resolution",
+"value": "7 cm-1",
+"lines": [
+"_raman_measurement_device.excitation_laser_wavelength 780",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4",
+"_raman_measurement_device.power_on_sample 12",
+"_raman_measurement_device.direction_polarization unoriented"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 4. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C40",
+"type": "text",
+"spectrum": "8100006",
+"name": "Babingtonite",
+"field": "Wavelength of the laser",
+"value": "532 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.5",
+"_raman_measurement_device.excitation_laser_type helium-neon",
+"_raman_measurement_device.excitation_laser_wavelength 780",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 780. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C41",
+"type": "text",
+"spectrum": "1000445",
+"name": "Braunite",
+"field": "Resolution",
+"value": "7 cm-1",
+"lines": [
+"_raman_measurement_device.excitation_laser_wavelength 532",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4",
+"_raman_measurement_device.power_on_sample 15",
+"_raman_measurement_device.direction_polarization unoriented"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 4. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C42",
+"type": "text",
+"spectrum": "1000558",
+"name": "Chenite",
+"field": "Wavelength of the laser",
+"value": "532 nm",
+"lines": [
+"_raman_measurement_device.microscope_numerical_aperture 0.5",
+"_raman_measurement_device.excitation_laser_type helium-neon",
+"_raman_measurement_device.excitation_laser_wavelength 780",
+"_raman_measurement_device.configuration simple",
+"_raman_measurement_device.resolution 4"
+],
+"line": 2,
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The file says 780. The value was changed on purpose, to test the reader."
+},
+{
+"id": "C43",
+"type": "table",
+"name": "Propyl acetate",
+"field": "Formula",
+"value": "C5H10O2",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Propyl acetate",
+"C5H10O2",
+"99",
+"Sigma Aldrich - 133108"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C44",
+"type": "table",
+"name": "tert-Butanol",
+"field": "Assay (%)",
+"value": "99.7",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"tert-Butanol",
+"C₄H₁₀O",
+"99.7",
+"Honeywell - Puriss. p.a., ACS reagent"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C45",
+"type": "table",
+"name": "Ethylene glycol",
+"field": "Supplier and product",
+"value": "Sigma Aldrich - ReagentPlus",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Ethylene glycol",
+"C₂H₆O₂",
+"99",
+"Sigma Aldrich - ReagentPlus"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C46",
+"type": "table",
+"name": "Tetrahydrofuran",
+"field": "Formula",
+"value": "C4H8O",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Tetrahydrofuran",
+"C4H8O",
+"99.9",
+"Scharlau - HPLC grade, without stabilizer"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C47",
+"type": "table",
+"name": "2,2-Dimethoxypropane",
+"field": "Assay (%)",
+"value": "98",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"2,2-Dimethoxypropane",
+"C5H12O2",
+"98",
+"Sigma Aldrich - Reagent"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C48",
+"type": "table",
+"name": "Benzaldehyde",
+"field": "Supplier and product",
+"value": "Sigma Aldrich - ReagentPlus",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Benzaldehyde",
+"C₇H₆O",
+"99",
+"Sigma Aldrich - ReagentPlus"
+],
+"truth": "yes",
+"origin": "script",
+"second": null,
+"note": "The value is the same as in the table."
+},
+{
+"id": "C49",
+"type": "table",
+"name": "Acetonitrile",
+"field": "Formula",
+"value": "C7H12O4",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Acetonitrile",
+"C₂H₃N",
+"99.9",
+"Scharlau - HPLC gradient grade"
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The value comes from another line of the table (Diethyl malonate). It was changed on purpose, to test the reader."
+},
+{
+"id": "C50",
+"type": "table",
+"name": "n-Hexane",
+"field": "Assay (%)",
+"value": "99.5",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"n-Hexane",
+"C₆H₁₄",
+"98",
+"Supelco - LiChrosolv® for liquid chromatography"
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The value comes from another line of the table (Methyl isobutyl ketone). It was changed on purpose, to test the reader."
+},
+{
+"id": "C51",
+"type": "table",
+"name": "Isobutylamine",
+"field": "Formula",
+"value": "C7H7Br",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Isobutylamine",
+"C4H11N",
+"99",
+"Sigma Aldrich - I14150"
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The value comes from another line of the table (Benzyl bromide). It was changed on purpose, to test the reader."
+},
+{
+"id": "C52",
+"type": "table",
+"name": "Cyclohexane",
+"field": "Assay (%)",
+"value": "99.5",
+"head": [
+"Compound",
+"Formula",
+"Assay (%)",
+"Supplier and product"
+],
+"row": [
+"Cyclohexane",
+"C₆H₁₂",
+"99.8",
+"Fisher - Analytical Reagent grade"
+],
+"truth": "no",
+"origin": "altered",
+"second": null,
+"note": "The value comes from another line of the table (Dichloromethane). It was changed on purpose, to test the reader."
+}
+]
+}

@@ -7,13 +7,13 @@ It is a proof of concept of a database that can be questioned: a librarian finds
 
 Measured spectra can be superimposed, and the calculated vibrations are shown moving in the crystal.
 
-Three kinds of error are kept apart: the error of the extraction (page "Check values", similar to a captcha), the scatter of the measurements, and the reliability of each assignment (rules on independent evidence).
+Three kinds of error are kept apart: the error of the extraction (page "Check values", similar to a captcha), the scatter of the measurements, and the reliability score of each assignment, from 0 to 5: the probability that it is right (Bayesian inference), translated into a score, with 4 at most without a direct test. The test with wrong crystals checks the probability that a band comes from a crystal. It does not validate the score.
 
-Two random forests are tested on compounds that they never saw: one names the chemical family from the Raman bands, and one predicts the measured position of a calculated band, with an interval. The second one is not proven better than a simple scaling factor. The page "Prediction" also groups the spectra that look alike (k-means), and shows which bands separate the chemical families (principal component analysis).
+The page "Prediction" gives the expected position of a band with its 95% interval, and the precision score of three models (scaling factor, random forest, Gaussian process), tested on compounds that they never saw. The random forest has the smallest error, 10.2 cm-1 on average, against 11.1 for the scaling factor. In a folded part, the page also names the chemical family from the Raman bands, groups the spectra that look alike (k-means), and shows which bands separate the chemical families (principal component analysis).
 
-Content: 1,169 measured Raman spectra (1,131 of minerals and inorganic compounds, 32 of solvents and reagents, 6 of aromatic molecules), 5,259 calculated crystals, 6 calculated aromatic molecules, and 28 calculations of gold systems with four methods (in `docs/data/gold.json`, not shown on the pages).
+Content: 1,169 measured Raman spectra (1,131 of minerals and inorganic compounds, 32 of solvents and reagents, 6 of aromatic molecules), 5,259 calculated crystals, 6 calculated aromatic molecules, and 28 calculations of gold systems with four methods (in `docs/data/gold.json`).
 
-**Status:** fifth version. The recorded answers and the known answers of "Check values" are not yet checked by a chemist.
+**Status:** sixth version. The recorded answers and the known answers of "Check values" are not yet checked by a chemist.
 
 ## Content
 - `docs/`: the website (static). `docs/data/`: the database, in JSON
@@ -29,11 +29,11 @@ python scripts/07_gold.py
 python scripts/04_answers.py
 python scripts/08_reliability.py
 python scripts/09_prediction.py family
-python scripts/09_prediction.py position
 python scripts/09_prediction.py map
+python scripts/11_position.py
 python scripts/10_check_items.py
 ```
-`scripts/01_extract_targets.py` and `scripts/02_go_no_go.py` were used for the first test, on seven phases: effect of the tolerance, and number of matches that occur by chance.
+`scripts/mixture.py` holds the probability model shared by `08_reliability.py` and `11_position.py`. `scripts/01_extract_targets.py` and `scripts/02_go_no_go.py` were used for the first test, on seven phases: effect of the tolerance, and number of matches that occur by chance.
 
 ## Data sources
 Details and changes: page "About" of the site.

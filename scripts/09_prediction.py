@@ -1,18 +1,14 @@
-"""Two random forests (scikit-learn), each tested on compounds that it never saw (about 1 min), and a map of the spectra.
+"""Random forest for the chemical family, tested on compounds that it never saw (about 1 min), and a map of the spectra.
+The predicted positions are in scripts/11_position.py.
 Usage: python scripts/09_prediction.py family     -> docs/data/prediction_family.json
-       python scripts/09_prediction.py position   -> docs/data/prediction_position.json
-The two parts are independent, and can run at the same time. Then:
        python scripts/09_prediction.py map        -> docs/data/prediction_map.json (reads prediction_family.json, a few seconds)
 family:   from the Raman bands of a spectrum, the chemical family of the compound (classification)
-position: from a PBEsol position and the description of the crystal, the measured position of the band, with its interval
 map:      groups of similar spectra (k-means), main differences between spectra (principal component analysis), regions of each family"""
 import collections, json, re, sys
 import numpy as np
-from ase.data import atomic_masses, atomic_numbers
-from scipy import stats
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import balanced_accuracy_score, confusion_matrix
-from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 D = 'docs/data/'; L = lambda f: json.load(open(D + f)); JOBS = 6
 content = lambda f: {e: float(q or 1) for e, q in re.findall(r'([A-Z][a-z]?)([\d.]*)', f)}
@@ -82,41 +78,6 @@ def family():
     dump(dict(classes=cls, windows=[LO, HI, W], test=test, fields=['spectrum', 'true family', 'share of the votes', 'windows that weigh the most: number, height, effect on the vote', 'one tree: [window, threshold, answer], vote of its last leaf'], records=sorted(recs)), 'prediction_family.json')
     print(json.dumps({k: v for k, v in test.items() if k != 'confusion'}, indent=0)); print(cls); print(np.array(conf)); print('without a short tree', sum(r[4] is None for r in recs))
 
-def position():
-    P = {m['id']: m for m in L('phases.json')['materials'] if m['method'] == 'PBEsol'}; flag = {s['id'] for s in L('spectra.json')['spectra'] if s['flag']}
-    meas = collections.defaultdict(list)
-    for a in L('assignments.json'):
-        f, i = re.match(r'calculated mode ([\d.]+) cm-1 of (\S+)', a['proposal']).groups()
-        if i in P and a['spectrum'] not in flag: meas[i, float(f)].append(a['band'])
-    def describe(m, b):
-        n = content(m['formula']); N = sum(n.values()); w = {e: atomic_masses[atomic_numbers[e]] for e in n}
-        return [b[0], -1 if b[1] is None else b[1], b[3], sum(n[e] * w[e] for e in n) / N, max(w.values()), min(w.values()), m['vol_fu'] / N, n.get('O', 0) / N, b[0] / max(q[0] for q in m['bands']), len(m['bands'])]
-    rows = [(i, b[0], describe(m, b), meas.get((i, b[0]))) for i, m in P.items() for b in m['bands']]
-    X = np.array([r[2] for r in rows]); c = X[:, 0]; y = np.array([np.median(r[3]) if r[3] else np.nan for r in rows]); k = ~np.isnan(y)
-    assert k.sum() == len(meas); g = groups([(P[r[0]]['formula'], P[r[0]]['name']) for r in rows])
-    hit = np.unique(g[k]); pred, sig, one = np.full(len(y), np.nan), np.full(len(y), np.nan), np.zeros(len(y)); spread = []
-    rf = lambda seed, leaf, **q: RandomForestRegressor(200, min_samples_leaf=leaf, random_state=seed, n_jobs=JOBS, **q)
-    for seed in range(4):
-        out = np.full(len(y), np.nan); order = np.random.default_rng(seed).permutation(len(hit)); fold = {int(h): int(order[n] % 10) for n, h in enumerate(hit)}; F = np.array([fold.get(int(q), 10) for q in g])
-        for n in range(11 if not seed else 10):               # fold 10: crystals without any measured pair, predicted by the forest trained on all the others
-            tr, te = k & (F != n), F == n
-            if not te.any(): continue
-            assert not set(g[tr]) & set(g[te]); m = rf(seed, 5, oob_score=True).fit(X[tr], (y - c)[tr]); out[te] = c[te] + m.predict(X[te])
-            if not seed:
-                e2 = ((y - c)[tr] - m.oob_prediction_) ** 2; sig[te] = np.sqrt(rf(seed, 15).fit(X[tr], e2).predict(X[te])); one[te] = (c[tr] @ y[tr]) / (c[tr] @ c[tr]) * c[te]
-        spread.append(float(np.mean(abs(out - y)[k])))
-        if not seed: pred = out
-    err = {'raw': (y - c)[k], 'scaling': (y - one)[k], 'forest': (y - pred)[k]}; e, s, gk = err['forest'], sig[k], g[k]
-    gain = abs(err['scaling']) - abs(e); parts = [gain[gk == q] for q in hit]; rng = np.random.default_rng(1)
-    boot = np.percentile([np.concatenate([parts[q] for q in rng.integers(0, len(parts), len(parts))]).mean() for _ in range(2000)], [2.5, 97.5])
-    dof, _, scale = stats.t.fit(e, floc=e.mean()); edges = np.arange(-40, 41, 5)
-    test = dict(bands=int(k.sum()), compounds=int(len(hit)), error={q: dict(mean_absolute=round(float(abs(v).mean()), 1), center=round(float(v.mean()), 1), width=round(float(v.std(ddof=1)), 1)) for q, v in err.items()}, forest_splits=[round(min(spread), 1), round(max(spread), 1)],
-                gain=[round(float(gain.mean()), 1), *[round(float(q), 1) for q in boot]], chi2=round(float(np.mean((e / s) ** 2)), 2), inside=round(float(np.mean(abs(e) <= 2 * s)), 3), sigma=[round(float(s.min()), 1), round(float(s.max()), 1)],
-                rank_sigma_error=round(float(stats.spearmanr(s, abs(e))[0]), 2), student=[round(float(dof), 1), round(float(scale), 1)], edges=edges.tolist(), histogram=np.histogram(e, edges)[0].tolist(), outside_plot=int((abs(e) > 40).sum()))
-    M = collections.defaultdict(list)
-    for r, p, q in zip(rows, pred, sig): M[r[0]].append([r[1], round(float(p), 1), round(float(q), 1)])
-    dump(dict(fields=['calculated position', 'predicted position', 'sigma'], test=test, materials=M), 'prediction_position.json'); print(json.dumps(test, indent=0)); print(len(M), 'crystals')
-    for i in ('mp-3953',): print(i, M[i])
 def smap():
     from sklearn.cluster import KMeans
     from sklearn.decomposition import PCA
@@ -156,4 +117,4 @@ def smap():
     dump(dict(classes=cls, compounds=len(key), spectra=len(F['records']), range=[LO, HI, STEP], stable=stable, groups=groups, axes=axes, edges=edge.tolist(), share=share, marker=mark, size=[int((y == f).sum()) for f in range(len(cls))],
               fields=['name', 'family', 'group', 'x', 'y', 'first spectrum'], points=[[k[0], k[1], int(a), round(float(b[0]), 3), round(float(b[1]), 3), by[k][0]] for k, a, b in zip(key, g, t)]), 'prediction_map.json')
     print(len(key), stable); [print(q) for q in groups]; [print({k: v for k, v in a.items() if k != 'loading'}) for a in axes]; [print(c, edge[m[0]], m[1:]) for c, m in zip(cls, mark)]
-if __name__ == '__main__': {'family': family, 'position': position, 'map': smap}[sys.argv[1]]()
+if __name__ == '__main__': {'family': family, 'map': smap}[sys.argv[1]]()

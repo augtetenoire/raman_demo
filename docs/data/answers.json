@@ -1,6 +1,6 @@
 {
  "model": "Claude Opus 5.6 (Anthropic)",
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "how": "The same model acted as librarian and as analyzer, during the construction of the site. Its answers were recorded and edited into this form. The numbers were computed by a script from the database.",
  "checked": "Not yet checked by a chemist",
  "counts": {
@@ -95,7 +95,7 @@
     "Calculations of andradite may exist in the literature. Only this database was searched.",
     "Some weak bands can belong to impurities or to other minerals in the sample."
    ],
-   "strength": "Strong for what was measured, limited to this database for what is missing",
+   "strength": "Well supported for what was measured, limited to this database for what is missing",
    "limits": "The database says what it contains. It does not prove that nobody has modeled this mineral.",
    "change": "A published calculation of andradite would replace the proposed one, after a check of its method.",
    "requests": [
@@ -228,7 +228,7 @@
    "alternatives": [
     "An impurity could give this band. This is unlikely, because the band appears in every sample measured in this region, inside the region of the handbook."
    ],
-   "strength": "Strong",
+   "strength": "Well supported",
    "limits": "The band is weak, at most 3% of the strongest band. A noisy spectrum could hide it.",
    "change": "A calcite spectrum with low noise that covers 1435 cm-1 without any band there would weaken this conclusion.",
    "requests": [
@@ -306,7 +306,7 @@
    "alternatives": [
     "A mixture would show the marker bands of several phases together. This case is not in the database."
    ],
-   "strength": "Strong for anatase and brookite, limited for rutile",
+   "strength": "Well supported for anatase and brookite, limited for rutile",
    "limits": "The three rutile spectra come from the same commercial powder. Mixtures of phases are not tested.",
    "change": "A pure sample of one phase without its marker band would weaken this conclusion.",
    "requests": [
@@ -431,7 +431,7 @@
     "The basis set or the cell volume could explain a part of the change.",
     "Both calculations are harmonic. Anharmonicity usually lowers a frequency. This is general knowledge, not a record."
    ],
-   "strength": "Strong for the origin in the calculation, moderate for the role of the functional",
+   "strength": "Well supported for the origin in the calculation, moderate for the role of the functional",
    "limits": "Two functionals are compared, with two different programs. The effect of anharmonicity is not known here.",
    "change": "A PBEsol calculation with the program and the settings of the second source that gives 711 cm-1 would move the suspicion to these settings.",
    "requests": [
@@ -677,7 +677,7 @@
    "alternatives": [
     "The weak band of entry 3500042 could be a nitrate overtone or a sum. The database cannot exclude it."
    ],
-   "strength": "Strong for the missing data, limited for the water",
+   "strength": "Well supported for the missing data, limited for the water",
    "limits": "The role of water is general chemical knowledge. No record of the database proves it.",
    "change": "A newer version of the source that includes one of the two forms would close this request.",
    "requests": [

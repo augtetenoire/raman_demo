@@ -72,7 +72,7 @@
       <figcaption id="caption" class="small"></figcaption>
     </figure>
     <div class="split">
-      <div><h3>Bands (cm⁻¹)</h3><p class="small">Select a band here or on the plot. Its evidence appears, and its vibration is shown in part 2.</p><div id="bands"></div></div>
+      <div><h3>Bands (cm⁻¹)</h3><p class="small">The reliability score, from 0 to 5, translates the probability that the assignment is right. Select a score to see how it was given, or a band to see its evidence. Its vibration is shown in part 2.</p><div id="bands"></div></div>
       <div id="evidence" class="card" aria-live="polite"></div>
     </div>
 
@@ -128,8 +128,32 @@
 
   <section id="prediction" aria-labelledby="h-pred" hidden>
     <h2 id="h-pred">Prediction</h2>
-    <p class="lead">From the Raman bands alone, the prediction tells the scientist which chemical family an unknown sample most likely belongs to, and how far to trust this answer.</p>
-    <h3 class="part">1. Which chemical family is it?</h3>
+    <p class="lead">A calculation gives an approximate position of a band. A model corrects it, predicts where the band will be measured, and says how precise this prediction is.</p>
+    <h3 class="part">1. Where will the band be?</h3>
+    <div class="controls">
+      <label>Sample <select id="v-min"></select></label>
+      <label>Spectrum <select id="v-spec"></select></label>
+      <label>Calculated vibration <select id="v-vib"></select></label>
+      <label>Model <select id="v-model" autocomplete="off"><option value="forest" selected>Random forest</option><option value="bayesian">Bayesian model</option><option value="scaling">Scaling factor</option></select></label>
+    </div>
+    <div class="split wide"><figure><div id="v-plot"></div><figcaption class="small">Blue: measured spectrum. Dashed line: predicted position. Violet: 95% interval.</figcaption></figure><div id="v-says" class="card" aria-live="polite"></div></div>
+
+    <h3 class="part">2. Precision score</h3>
+    <p>Each compound is hidden from the model, and then predicted. The errors give the score of the model chosen above.</p>
+    <div id="q-tiles" class="tiles"></div>
+    <div class="split even"><figure><div id="q-plot"></div><figcaption id="q-cap" class="small"></figcaption></figure><figure><div id="l-plot"></div><figcaption id="l-cap" class="small"></figcaption></figure></div>
+    <p id="q-read"></p>
+    <details><summary>The numbers of the three models</summary><div id="q-test"></div></details>
+    <details><summary>How it works</summary><ul>
+      <li><strong>Scaling factor.</strong> All the calculated positions are multiplied by one number.</li>
+      <li><strong>Random forest.</strong> Many decision trees correct the result of the factor. They use ten numbers: the position, the intensity and the degeneracy of the vibration, and the masses, the volume and the oxygen content of the crystal. A second forest learns the size of the errors.</li>
+      <li><strong>Bayesian model.</strong> A Gaussian process uses the same ten numbers. Its interval grows when a crystal differs from the known ones.</li>
+      <li><strong>No cut on the distance.</strong> A wrong pair of bands would teach a wrong error. Each pair therefore counts by its probability, calculated as for the reliability score.</li>
+      <li><strong>Reduced χ².</strong> It compares the observed errors with the announced ones. A value near 1 means that they have the same size.</li>
+    </ul></details>
+
+    <details class="part" id="fam-box"><summary><strong>3. Other predictions.</strong> Chemical families, similar spectra, and bands that reveal the composition</summary>
+    <h3>Which chemical family is it?</h3>
     <p>A random forest answers from the Raman bands alone. It never saw this compound.</p>
     <div class="controls">
       <label>Sample <select id="p-min"></select></label>
@@ -141,13 +165,13 @@
     <details><summary>Why this answer?</summary><div id="p-why"></div></details>
     <details><summary>How good is it? <span id="p-short"></span></summary><div id="p-test"></div></details>
 
-    <h3 class="part">2. Which spectra look alike?</h3>
+    <h3 class="part">Which spectra look alike?</h3>
     <p>Each point is a compound. Close points have similar spectra. K-means found the five groups without knowing the families.</p>
     <div class="controls"><label>Show a family <select id="k-fam"></select></label></div>
     <div class="split wide"><figure><div id="k-plot"></div><figcaption class="small">Select a point to open its spectrum.</figcaption></figure><div id="k-list" class="card"></div></div>
     <details><summary>How it works</summary><div id="k-how"></div></details>
 
-    <h3 class="part">3. Which bands reveal the composition?</h3>
+    <h3 class="part">Which bands reveal the composition?</h3>
     <p>The principal component analysis (PCA) finds the bands that separate the spectra the most.</p>
     <figure><div id="a-plot"></div></figure>
     <h3>Where to expect a band</h3>
@@ -155,6 +179,7 @@
     <figure><div id="r-plot" class="scroll"></div></figure>
     <details><summary>The best region of each family, in numbers</summary><div id="r-table"></div></details>
     <details><summary>How it works</summary><div id="a-how"></div></details>
+    </details>
   </section>
 
   <section id="ask" aria-labelledby="h-ask" hidden>
@@ -174,8 +199,8 @@
       <tr><td>Positions of the measured bands</td><td>Found by a script of this site on these spectra.</td></tr>
       <tr><td>Structures, vibrations, positions of the calculated bands</td><td>Crystals: calculated by Bagheri and Komsa (PBEsol) and by Li et al. (PBE0). Molecules: calculated by the authors of the Zenodo record (B3LYP). Extracted by a script.</td></tr>
       <tr><td>Calculated Raman intensities</td><td>PBEsol: computed by this site from the Raman tensors of the source. PBE0: powder intensities given by the source. Molecules: computed by this site from the Raman activities of the source.</td></tr>
-      <tr><td>Reliability of an assignment</td><td>Rules written by this site, applied to the records of the database.</td></tr>
-      <tr><td>Predictions</td><td>Random forests, k-means and principal component analysis, trained by this site on the database with scikit-learn.</td></tr>
+      <tr><td>Reliability of an assignment</td><td>Probability that the assignment is right, calculated by this site from the records of the database, and translated into a score from 0 to 5.</td></tr>
+      <tr><td>Predictions</td><td>Random forests, Gaussian process, k-means and principal component analysis, trained by this site on the database with scikit-learn.</td></tr>
       <tr><td>Answers to the questions</td><td>Written by a language model and recorded. The numbers inside come from a script.</td></tr>
     </tbody></table></div>
 
@@ -202,28 +227,39 @@
     <h3 class="part">3. Pairing of measured and calculated bands</h3>
     <ul>
       <li>Each measured band is paired with one calculated band at most, within a tolerance. The script looks for the largest number of pairs, then for the smallest total distance.</li>
-      <li>The default tolerance of 30 cm⁻¹ was chosen after seeing these data. You can change it.</li>
+      <li>The default tolerance of 30 cm⁻¹ was chosen after seeing these data. You can change it. The predictions do not use it.</li>
       <li>The pairing uses positions only. When a compound has many vibrations, as brookite, quartz or an aromatic molecule, some pairs occur by chance.</li>
       <li>To compare measured spectra, bands closer than 8 cm⁻¹ form one group. This value is a choice, and it can join two close bands.</li>
     </ul>
 
     <h3 class="part" id="m-rel" tabindex="-1">4. Reliability of an assignment</h3>
-    <p>The site weighs independent evidence. It does not count articles. The steps go from the cheapest to the most expensive.</p>
-    <ol>
-      <li><strong>Handbook.</strong> Is the band inside a region expected for this chemical group? The database has these regions for carbonates and nitrates only.</li>
-      <li><strong>Measurement with calculation.</strong> Do other samples show the band, within 8 cm⁻¹? Is there only one calculated vibration within the tolerance? Does a second functional agree?</li>
-      <li><strong>Direct test.</strong> An experiment changes only the suspected cause, and shows if the band reacts. An example is the replacement of hydrogen by deuterium. It is the last recourse, because it costs the most, although it is probably the most precise. The database has none.</li>
-    </ol>
-    <div class="scroll"><table><thead><tr><th scope="col">Result</th><th scope="col">Rule</th></tr></thead><tbody>
-      <tr><td>○ Insufficient</td><td>No other sample shows the band.</td></tr>
-      <tr><td>◐ Partial</td><td>Most of the other samples do not show it, or several calculated vibrations are close, or no second support exists.</td></tr>
-      <tr><td>● Strong</td><td>Other samples show it, one calculated vibration only is close, and the handbook or a second functional supports it.</td></tr>
+    <p>Bayesian inference combines the evidence into a probability that the assignment is right. This probability is translated into a score from 0 (not supported) to 5 (well established). The site does not count articles, because an assignment copied from one article to the next brings no new evidence.</p>
+    <div class="scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">It supports the assignment when</th><th scope="col">Effect on the probability</th></tr></thead><tbody>
+      <tr><td>Other samples</td><td>At least half of the other samples that cover the region show the band, within 8 cm⁻¹.</td><td>Learned from the data</td></tr>
+      <tr><td>Calculation</td><td>One calculated vibration only is inside the tolerance.</td><td>Learned from the data: the close vibrations share the probability</td></tr>
+      <tr><td>Second functional</td><td>It also gives a vibration there.</td><td>Odds × 1.5, or × 1/3 when it gives none</td></tr>
+      <tr><td>Handbook</td><td>The band is inside a region expected for this chemical group. The database has these regions for carbonates and nitrates only.</td><td>Odds × 3. No penalty outside, because the handbook does not list every vibration</td></tr>
+      <tr><td>Direct test</td><td>An experiment changes only the suspected cause, and the band reacts. An example is the replacement of hydrogen by deuterium.</td><td>Odds × 20. The database has none</td></tr>
     </tbody></table></div>
+    <p><strong>Score = 5 × probability, rounded to the nearest integer. Without a direct test, the highest score is 4.</strong> A missing check has no effect, and it is shown as missing. A low score can therefore mean "not yet proven". Without a probability, the site writes "not calculated".</p>
+    <div id="rel-counts"></div>
+    <h4>How the probability is calculated</h4>
+    <ul>
+      <li>A measured band comes from one of the calculated vibrations, or from something else. The model compares these origins, from the distance between the positions, the calculated intensities, and the agreement between samples. Its parameters are learned from the database.</li>
+      <li>The model covers the minerals with a PBEsol calculation, up to 60 cm⁻¹ above their highest vibration.</li>
+      <li><strong>Weight of the second functional.</strong> <span id="rel-second"></span> The second calculation uses the same crystal, so it tests the method, and not the structure.</li>
+    </ul>
+    <h4>Limits</h4>
+    <ul>
+      <li><strong>The score itself is not validated.</strong> The test below compares the measured bands with the vibrations of wrong crystals. It checks the probability that a band comes from a given crystal. It does not check which vibration gives the band, because no proven answers exist.</li>
+      <li>The weights of the handbook and of the direct test were chosen by the author, and they are not tested. The weight of the second functional was chosen close to the comparison above.</li>
+      <li>The highest probabilities are slightly too confident. This is one reason for the limit of 4 without a direct test.</li>
+    </ul>
+    <div id="rel-test"></div>
     <ul>
       <li>Spectra of the same sample count once. A spectrum that does not cover the region does not count against the band. Spectra with a doubtful label do not count.</li>
       <li>806 of the 1,131 spectra of minerals come from one laboratory. Its samples count as different witnesses, although they share the same instrument. The number of laboratories is therefore shown.</li>
       <li>The article cited by an entry often describes the structure of the mineral, and not the measurement. It is not used to decide if two spectra are independent.</li>
-      <li>The result is a word, and not a probability. Too few assignments are proven, so a probability could not be tested.</li>
       <li>Scatter of the measurements: the same band in two samples differs by <span id="m-scatter"></span>. Only bands closer than 15 cm⁻¹ were compared, so the real scatter can be larger.</li>
     </ul>
 
@@ -238,15 +274,10 @@
     <ul>
       <li><strong>Test.</strong> The compounds are divided into groups. Each group is predicted by a forest trained on the others. Samples with the same name or the same formula always stay in the same group.</li>
       <li><strong>Chemical family.</strong> The spectrum is divided into 44 windows of 25 cm⁻¹, from 100 to 1200 cm⁻¹. Each window holds the height of its strongest band. The true family comes from the formula. Compounds that belong to two families are left out, and silica counts as a silicate. 200 trees, with at least two spectra in each leaf. Rare families weigh as much as common ones.</li>
-      <li><strong>Position of a band.</strong> Ten numbers describe each band: its calculated position and intensity, its degeneracy, and the masses, the volume and the oxygen content of the crystal. A first forest learns the difference between measured and calculated positions. A second forest learns the size of its errors, and gives the interval of two standard deviations.</li>
+      <li><strong>Position of a band.</strong> The three models and their test are explained in <a href="#prediction">Prediction</a>. Each measured band counts by its probability, without any cut on the distance. The training uses one value for each vibration, so that a compound with many spectra does not dominate.</li>
       <li>The PBE0 calculations cover too few measured compounds to train a model.</li>
       <li>In the chemical family test, a region outside the range of a spectrum counts as a region without a band. This concerns the parts below 250 and above 1100 cm⁻¹. The groups and the principal components use only the common range, 250 to 1100 cm⁻¹.</li>
     </ul>
-    <details id="m-pos"><summary>Test of the predicted positions, shown in Spectra</summary>
-    <div id="q-test"></div>
-    <figure><div id="q-plot"></div><figcaption id="q-cap" class="small"></figcaption></figure>
-    <p class="small">Limit: a measured and a calculated band are paired only within 30 cm⁻¹. A larger error would therefore not be seen in this test.</p>
-    </details>
 
     <h3 class="part">7. Moving structures</h3>
     <ul>
@@ -268,7 +299,7 @@
     <ul>
       <li><strong>"Not observed" is different from "not measured".</strong> Each spectrum is therefore stored with its range.</li>
       <li><strong>A band is different from its assignment.</strong> The position and the height are stored first. The interpretation is stored apart, with its author and its method.</li>
-      <li><strong>An error has several origins.</strong> The value can be badly read, badly measured, or badly interpreted. The site treats these three cases separately, and never gives one single score.</li>
+      <li><strong>An error has several origins.</strong> The value can be badly read, badly measured, or badly interpreted. The site gives each case its own number: an extraction error, a scatter between samples, and a reliability score from 0 to 5.</li>
     </ul>
     <h3>How a question is answered</h3>
     <ol>
@@ -283,7 +314,7 @@
     <ul>
       <li>Calculated crystals, PBEsol: Bagheri, M., &amp; Komsa, H.-P. (2023). High-throughput computation of Raman spectra from first principles. <em>Scientific Data, 10</em>, 80. <a href="https://doi.org/10.1038/s41597-023-01988-5">Article</a>, <a href="https://doi.org/10.24435/materialscloud:pg-h3">data</a>. These authors already compared their calculations with measured spectra of four minerals. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: positions, structures and vibrations were extracted, and Raman intensities were computed, for this site.</li>
       <li>Calculated crystals, PBE0: Li et al. (2024). A database of computed Raman spectra of inorganic compounds with accurate hybrid functionals. <em>Scientific Data, 11</em>, 105. <a href="https://doi.org/10.1038/s41597-024-02924-x">Article</a>, <a href="https://github.com/caneparesearch/project_Raman">data</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: positions, structures, vibrations and intensities were extracted.</li>
-      <li>Gold systems, calculated: Tetenoire, A., Raghavan Kannan, V., Kepenekian, M., &amp; Fihey, A. (2026). Fast and accurate simulation of Raman spectra of gold-organic systems. <em>Physical Chemistry Chemical Physics, 28</em>(41), 25845–25853. <a href="https://doi.org/10.1039/d6cp02208a">Article</a>, <a href="https://doi.org/10.5281/zenodo.20639302">data</a>. License: <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>. Changes: none. These values are in the files of the database, as an unchanged extract. They are not shown on the pages.</li>
+      <li>Gold systems, calculated: Tetenoire, A., Raghavan Kannan, V., Kepenekian, M., &amp; Fihey, A. (2026). Fast and accurate simulation of Raman spectra of gold-organic systems. <em>Physical Chemistry Chemical Physics, 28</em>(41), 25845–25853. <a href="https://doi.org/10.1039/d6cp02208a">Article</a>, <a href="https://doi.org/10.5281/zenodo.20639302">data</a>. License: <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>. Changes: none. The values are an unchanged extract, shown in the database.</li>
       <li>Aromatic molecules, calculated and measured: <em>Harmonic infrared and Raman spectra of fused polycyclic aromatic hydrocarbon isomers with one to ten rings</em> (2026). <a href="https://zenodo.org/records/20448730">Zenodo record</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: only the six molecules with a measured spectrum are used, with scaled positions, and Raman intensities were computed. The infrared data of this record are not used.</li>
       <li>Solvents and reagents, measured: Flanagan, A. R., &amp; Glavin, F. G. (2025). Open-source Raman spectra of chemical compounds for active pharmaceutical ingredient development. <em>Scientific Data</em>. <a href="https://doi.org/10.1038/s41597-025-04848-6">Article</a>. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: median of the spectra of each compound.</li>
       <li>Minerals and inorganic compounds, measured: <a href="https://solsa.crystallography.net/rod/">Raman Open Database</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Some files also ask to cite the article. Each spectrum gives its authors, its article and the statement of its file.</li>

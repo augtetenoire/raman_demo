@@ -64,6 +64,7 @@ const plain = f => (f || '').replace(/ /g, '');
 const atoms = f => (f.match(/[A-Z][a-z]?\d*\.?\d*/g) || []).sort().join(' ');
 async function find(name, w) {
   if (name === 'calculated' && !DB.calculated) { const N = new Map(DB.phases.map(p => [p.id, p.name])), C = (await load('calculated.json')).materials; C.forEach(m => { m.mineral = N.get(m.id); }); DB.calculated = C; }
+  if (name === 'gold' && !DB.gold) DB.gold = (await load('gold.json')).records.map(g => ({ ...g, gold: true, bands: g.modes.map(m => [m[0], m[2]]) }));   // positions and intensities unchanged
   const list = k => [].concat(w[k]);
   return DB[name].filter(r => {
     if (w.id && !list('id').includes(r.id)) return false;
@@ -81,7 +82,7 @@ async function find(name, w) {
     }
     if (w.text) {
       const q = w.text.trim(), f = plain(r.formula);
-      const hay = [r.id, r.mineral, r.sample, r.title, r.group, r.result, r.spectrum, r.proposal, r.words, r.method, r.reliability].join(' ').toLowerCase();
+      const hay = [r.id, r.mineral, r.sample, r.title, r.group, r.result, r.spectrum, r.proposal, r.words, r.method, r.system].join(' ').toLowerCase();
       if (!hay.includes(q.toLowerCase()) && !(f && atoms(q) && atoms(q) === atoms(f))) return false;
     }
     return true;
@@ -94,19 +95,22 @@ const HEAD = {
   all: ['Record', 'Type', 'Name', 'Formula', 'Laser or functional', 'Bands (cm⁻¹)', 'Source'],
   spectra: ['Entry', 'Sample', 'Formula', 'Laser (nm)', 'Range (cm⁻¹)', 'Bands (cm⁻¹)', 'Source'],
   calculated: ['Material', 'Functional', 'Formula', 'Space group', 'Strongest calculated bands (cm⁻¹)'],
+  gold: ['Record', 'System', 'Formula', 'Method', 'Strongest calculated bands (cm⁻¹)', 'Source'],
   analyses: ['Record', 'Subject', 'Method', 'Result', 'Label'],
   literature: ['Record', 'Group', 'Region (cm⁻¹)', 'Raman', 'Infrared', 'Source']
 };
 /* The strongest bands of a record, in order of position. */
 const strongest = (r, n) => [...r.bands].filter(b => b[1] !== null).sort((a, b) => b[1] - a[1]).slice(0, n).map(b => b[0]).sort((a, b) => a - b).join(', ') + (r.bands.length > n ? ` (strongest of ${r.bands.length})` : '') || 'intensity not available';
+const GOLD = '<a href="https://doi.org/10.1039/d6cp02208a">Tetenoire et al. (2026)</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>';
 const CELLS = {
   all: r => r.range ? [`<button type="button" class="link" data-open="${esc(r.id)}">${esc(r.id)}</button>${r.flag ? '<br>⚑ label to check' : ''}`, '● Measured', esc(r.mineral), sub(r.formula), laser(r), strongest(r, 6), `<a href="${esc(r.url)}">${r.kind === 'mineral' ? 'ROD' : esc(r.journal)}</a>, ${esc(r.year)}`]
-    : [esc(r.id), '○ Calculated', esc(r.mineral || '–'), sub(r.formula), esc(r.method), strongest(r, 6), `<a href="${SOURCE[r.method].url}">${SOURCE[r.method].short}</a>`],
+    : r.gold ? [esc(r.id), '○ Calculated', esc(r.system), r.formula ? sub(r.formula) : '–', esc(r.method), strongest(r, 6), GOLD] : [esc(r.id), '○ Calculated', esc(r.mineral || '–'), sub(r.formula), esc(r.method), strongest(r, 6), `<a href="${SOURCE[r.method].url}">${SOURCE[r.method].short}</a>`],
   spectra: r => [`<button type="button" class="link" data-open="${esc(r.id)}">${esc(r.id)}</button>${r.flag ? '<br>⚑ label to check' : ''}`,
     esc(r.mineral), sub(r.formula), r.laser_nm || 'not given', `${r.range[0]} to ${r.range[1]}`, r.bands.length > 20 ? [...r.bands].sort((a, b) => b[1] - a[1]).slice(0, 20).map(b => b[0]).sort((a, b) => a - b).join(', ') + ` (the 20 strongest of ${r.bands.length})` : r.bands.map(b => b[0]).join(', '),
     `<a href="${esc(r.url)}">${r.kind === 'mineral' ? 'ROD' : esc(r.journal)}</a>, ${esc(r.year)}`],
   calculated: r => [esc(r.id), esc(r.method), sub(r.formula), `${esc(r.sg_name)} (${r.sg})`,
     r.bands.filter(b => b[1] !== null).sort((a, b) => b[1] - a[1]).slice(0, 6).map(b => b[0]).sort((a, b) => a - b).join(', ') || 'intensity not available'],
+  gold: r => [esc(r.id), esc(r.system), r.formula ? sub(r.formula) : '–', esc(r.method), strongest(r, 6), GOLD],
   analyses: r => [r.id, r.title, r.method, r.result, r.label].map(esc),
   literature: r => [r.id, esc(r.group), `${r.range[0]} to ${r.range[1]}`, esc(r.raman || 'not given'), esc(r.ir), `${esc(r.source)} p. ${r.page}`]
 };
@@ -150,7 +154,7 @@ async function ask(id) {
 }
 
 /* Spectra */
-let cur, mat, rows = [], picked = -1, allBands = false;
+let cur, mat, rows = [], picked = -1, allBands = false, restOpen = false;      // restOpen: the evidence below the score is unfolded
 const FIRST = 10;                                       // bands listed before the table is expanded
 function fillSpectra(m) {
   $('spectrum').innerHTML = DB.spectra.filter(s => s.mineral === m).map(s => `<option value="${s.id}">${s.id}, ${laser(s)}, ${s.range[0]} to ${s.range[1]}${s.flag ? ' ⚑' : ''}</option>`).join('');
@@ -158,7 +162,7 @@ function fillSpectra(m) {
 async function open(id, freq, use) {
   const s = DB.spectra.find(x => x.id === id);
   const fit = s.calculated.map(i => DB.phases.find(m => m.id === i));
-  if (cur !== s) allBands = false;
+  if (cur !== s) allBands = false; restOpen = false;
   cur = s; mat = fit.find(m => m.id === use) || fit[0]; picked = -1;
   $('calc-box').hidden = fit.length < 2; $('calc').innerHTML = fit.map(m => `<option value="${m.id}"${m === mat ? ' selected' : ''}>${m.id}, ${SOURCE[m.method].functional}</option>`).join('');
   $('mineral').value = s.mineral; fillSpectra(s.mineral); $('spectrum').value = id;
@@ -170,6 +174,9 @@ async function open(id, freq, use) {
   const mine = mat; await Promise.all([curveOf(id), mat && structureOf(mat.id), mat && positions()]);
   if (cur !== s || mat !== mine) return;
   draw(); setStructure(mat && mat.id);
+  // One band is open at the start, so that its evidence and its score are visible: the one asked for, or the strongest band with an assignment
+  const best = rows.reduce((a, r, i) => r.calc && r.meas && (a < 0 || r.meas[1] > rows[a].meas[1]) ? i : a, -1), asked = freq ? rows.findIndex(r => r.calc && Math.abs(r.calc[0] - freq) < .3) : -1;
+  picked = asked >= 0 ? asked : best; if (picked >= 0) { draw(); if (asked < 0) setMode(modeOf(mat, rows[picked].calc)); }
   const m = freq && V3.id && mat && V3.id === mat.id && V3.data[V3.id].modes.find(q => Math.abs(q.f - freq) < .3);
   if (m) { setMode(m); $('h-3d').scrollIntoView(); }
 }
@@ -242,8 +249,8 @@ function bandTable() {
   const diff = r => { if (!r.calc || !r.meas) return '–'; const d = Math.round(r.meas[0] - r.calc[0]); return d > 0 ? '+' + d : d < 0 ? '−' + -d : '0'; };
   const note = r => !r.calc ? '' : r.calc[2] === -1 ? '<br><span class="small">activity unknown</span>' : r.calc[1] !== null && r.calc[1] < .01 ? '<br><span class="small">calculated as very weak</span>' : '';
   const ahead = mat && PR.pos && PR.pos.materials[mat.id], fore = r => { const p = predicted(mat, r.calc); return p ? `${p.at.toFixed(0)} ± ${p.half.toFixed(0)}` : '–'; };
-  $('bands').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col">Status</th><th scope="col" class="n">Calculated</th>${ahead ? '<th scope="col" class="n">Predicted</th>' : ''}<th scope="col" class="n">Measured</th><th scope="col" class="n">Difference</th></tr></thead><tbody>${rows.map((r, i) =>
-    `<tr class="${i === picked ? 'on' : ''}"${i >= FIRST && !allBands ? ' hidden' : ''}><td><button type="button" class="link" data-row="${i}">${SYM[r.status] || '?'} ${NAME[r.status] || 'No calculation'}</button>${note(r)}</td><td class="n">${num(r.calc)}</td>${ahead ? `<td class="n">${fore(r)}</td>` : ''}<td class="n">${num(r.meas)}</td><td class="n">${diff(r)}</td></tr>`).join('')}</tbody></table></div>${rows.length > FIRST ? `<p><button type="button" id="more" aria-expanded="${allBands}">${allBands ? 'Show the first 10 bands only' : `Show all ${rows.length} bands`}</button></p>` : ''}`;
+  $('bands').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col">Status</th>${mat ? '<th scope="col">Reliability (0 to 5)</th>' : ''}<th scope="col" class="n">Calculated</th>${ahead ? '<th scope="col" class="n">Predicted</th>' : ''}<th scope="col" class="n">Measured</th><th scope="col" class="n">Difference</th></tr></thead><tbody>${rows.map((r, i) =>
+    `<tr class="${i === picked ? 'on' : ''}"${i >= FIRST && !allBands ? ' hidden' : ''}><td><button type="button" class="link" data-row="${i}">${SYM[r.status] || '?'} ${NAME[r.status] || 'No calculation'}</button>${note(r)}</td>${mat ? `<td>${r.calc && r.meas ? (k => `<button type="button" class="bare" data-row="${i}" data-score aria-label="${k === null ? 'Score not calculated. Why?' : `Score ${k} of 5. How was it given?`}">${scoreMark(k)}</button>`)(rate(cur, mat, r.calc[0], r.meas[0], +$('tol').value).score) : '–'}</td>` : ''}<td class="n">${num(r.calc)}</td>${ahead ? `<td class="n">${fore(r)}</td>` : ''}<td class="n">${num(r.meas)}</td><td class="n">${diff(r)}</td></tr>`).join('')}</tbody></table></div>${rows.length > FIRST ? `<p><button type="button" id="more" aria-expanded="${allBands}">${allBands ? 'Show the first 10 bands only' : `Show all ${rows.length} bands`}</button></p>` : ''}`;
 }
 function evidence() {
   const r = rows[picked], lo = +$('lo').value, hi = +$('hi').value, tol = $('tol').value;
@@ -260,18 +267,19 @@ function evidence() {
   const box = (c, title, text, link) => `<div class="ev ${c}"><h4>${title}</h4><p>${text}</p>${link ? `<p class="small">Source: ${link}</p>` : ''}</div>`;
   const entry = `<a href="${esc(cur.url)}">${cur.kind === 'mineral' ? 'Raman Open Database, entry ' + esc(cur.id) : esc(cur.journal) + ', record ' + esc(cur.id) + ' of this site'}</a> (${esc(cur.authors[0] || 'author not given')}${cur.authors.length > 1 ? ' et al.' : ''}, ${esc(cur.year)})`;
   const calcs = mat && `<a href="${SOURCE[mat.method].url}">${SOURCE[mat.method].short}</a>, <a href="${SOURCE[mat.method].data}">data</a>, ${SOURCE[mat.method].functional}, record ${esc(mat.id)}`;
-  let h = '';
+  let h = '', top = '';
   if (r.meas) h += box('c1', 'Measured', `Band at <strong>${r.meas[0]} cm⁻¹</strong>. Its height is ${r.meas[1] < .01 ? 'below 1' : (100 * r.meas[1]).toFixed(0)}% of the strongest band.`, entry);
   if (r.calc) h += box('c3', 'Calculated', `Vibration at <strong>${r.calc[0]} cm⁻¹</strong>${m && m.label ? `, symmetry ${esc(m.label)}` : ''}, ${r.calc[2] === -1 ? 'Raman activity unknown' : 'active in Raman'}${r.calc[1] === null ? '' : `, intensity ${r.calc[1] < .01 ? 'below 1' : (100 * r.calc[1]).toFixed(0)}% of the strongest`}.${m && m.u ? ` Share of the motion: ${moving(m)}. <button type="button" class="link" data-3d>See it move</button>` : ''}`, calcs);
   const pre = predicted(mat, r.calc);
-  if (pre) h += box('c3', 'Predicted position', `A random forest expects the measured band at <strong>${pre.at.toFixed(0)} ± ${pre.half.toFixed(0)} cm⁻¹</strong>. ${r.meas ? Math.abs(r.meas[0] - pre.at) <= pre.half ? 'The measured band is inside this interval.' : 'The measured band is outside this interval, so the pair needs caution.' : 'This is the region to look at.'} The forest did not see this compound. <a href="#method/position">Test of the forest</a>`, '');
+  if (pre) h += box('c3', 'Predicted position', `A random forest expects the measured band at <strong>${pre.at.toFixed(0)} ± ${pre.half.toFixed(0)} cm⁻¹</strong>. ${r.meas ? Math.abs(r.meas[0] - pre.at) <= pre.half ? 'The measured band is inside this interval.' : 'The measured band is outside this interval, so the pair needs caution.' : 'This is the region to look at.'} This is a 95% interval. The forest did not see this compound. <a href="#prediction/${cur.id}">Precision of the forest</a>`, '');
   if (r.calc && r.meas) {
     const d = r.meas[0] - r.calc[0];
     h += box('c2', 'Assignment (an interpretation)', `The measured band at ${r.meas[0]} cm⁻¹ is <strong>proposed</strong> to be the vibration calculated at ${r.calc[0]} cm⁻¹. Reason: the positions differ by ${Math.abs(d).toFixed(1)} cm⁻¹, less than the tolerance of ${tol} cm⁻¹, and each band is used once. Intensity and symmetry were not checked.`,
-      `automatic pairing of this site, not the authors of the spectrum. <a href="#method">Method and limits</a>`) + weighBox(cur, mat, r.meas[0], +tol);
+      `automatic pairing of this site, not the authors of the spectrum. <a href="#method">Method and limits</a>`);
+    top = weighBox(cur, mat, r.calc[0], r.meas[0], +tol);
   } else if (r.meas) h += box('c2', 'Assignment (an interpretation)', 'None is proposed. The band stays visible, because it can carry information.', '');
   books.forEach(l => { h += box('c4', 'Handbook', `Bands of the ${l.group} ion are expected from ${l.range[0]} to ${l.range[1]} cm⁻¹, ${esc(l.raman)} in Raman. This is a wide region, so it supports the type of vibration only.`, `Socrates (2001), p. ${l.page}. Printed book, no link. <a href="#about">Full reference</a>`); });
-  $('evidence').innerHTML = `<h3>${SYM[r.status] || '?'} ${NAME[r.status] || 'No calculation'}: ${v.toFixed(0)} cm⁻¹</h3><p>${say}</p>${h}`;
+  $('evidence').innerHTML = `<h3>${SYM[r.status] || '?'} ${NAME[r.status] || 'No calculation'}: ${v.toFixed(0)} cm⁻¹</h3>${top ? `${top}<details id="rest"${restOpen ? ' open' : ''}><summary>Evidence: measured, calculated, predicted, assignment</summary><p>${say}</p>${h}</details>` : `<p>${say}</p>${h}`}`;
 }
 
 /* Navigation and start */
@@ -284,41 +292,40 @@ function show() {
   ids.forEach(i => { $(i).hidden = i !== id; });
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'spectra') open(DB.spectra.some(s => s.id === arg) ? arg : cur ? cur.id : '1000438', +extra).then(() => { if (pick.length) { $('cmp-box').open = true; cmpSet(pick); $('cmp-box').scrollIntoView(); } });
-  if (id === 'method' && !$('m-scatter').textContent) load('reliability.json').then(r => { const a = r.between_samples, b = r.between_laboratories; $('m-scatter').textContent = `${a.median} cm⁻¹ (median of ${a.pairs.toLocaleString('en-US')} pairs), and by less than ${a.p95} cm⁻¹ for 95% of them. Between two laboratories, the median is ${b.median} cm⁻¹ (${b.pairs.toLocaleString('en-US')} pairs)`; }).catch(() => { $('m-scatter').textContent = 'a value that could not be loaded'; });
+  if (id === 'method' && !$('m-scatter').textContent) { const a = DB.rel.between_samples, b = DB.rel.between_laboratories; reliabilityTest(); $('m-scatter').textContent = `${a.median} cm⁻¹ (median of ${a.pairs.toLocaleString('en-US')} pairs), and by less than ${a.p95} cm⁻¹ for 95% of them. Between two laboratories, the median is ${b.median} cm⁻¹ (${b.pairs.toLocaleString('en-US')} pairs)`; }
   if (id === 'method' && arg === 'reliability') $('m-rel').scrollIntoView();
-  if (id === 'method') positions().then(() => { positionTest(); if (arg === 'position') { $('m-pos').open = true; $('m-pos').scrollIntoView(); } });
   if (id === 'check') showCheck();
   if (id === 'prediction') showPrediction(arg);
   if (id === 'database' && !$('results').innerHTML) search();
   if (id === 'ask') { if (DB.answers.items.some(q => q.id === arg)) ask(arg); else if (!turn) ask(DB.answers.items[0].id); }
 }
 let tableName = 'all', searchTurn = 0, found = [], pageNo = 0;
-const PAGE = 50, TABLES = { all: ['All', 'measured and calculated'], spectra: ['Measured spectra', 'with range, conditions and source'], calculated: ['Calculated crystals', 'with their Raman bands'] };
+const PAGE = 50, TABLES = { all: ['All', 'measured and calculated'], spectra: ['Measured spectra', 'with range, conditions and source'], calculated: ['Calculated crystals', 'with their Raman bands'], gold: ['Gold systems', 'calculated, with four methods'] };
 /* One page of the results, 50 records at most. */
 function showPage(n, focus) {
   const last = Math.max(0, Math.ceil(found.length / PAGE) - 1); pageNo = Math.max(0, Math.min(last, n)); const a = pageNo * PAGE, t = tableName;
   const pager = last ? `<nav class="pager" aria-label="Pages of the results"><button type="button" data-page="0"${pageNo ? '' : ' disabled'}>First</button><button type="button" data-page="${pageNo - 1}"${pageNo ? '' : ' disabled'}>‹ Previous</button><span>Page ${pageNo + 1} of ${last + 1}</span><button type="button" data-page="${pageNo + 1}"${pageNo < last ? '' : ' disabled'}>Next ›</button><button type="button" data-page="${last}"${pageNo < last ? '' : ' disabled'}>Last</button></nav>` : '';
-  $('results').innerHTML = `<p id="res-h" tabindex="-1"><strong>${TABLES[t][0]}: ${count(found.length)}</strong>${last ? `, ${(a + 1).toLocaleString('en-US')} to ${Math.min(a + PAGE, found.length).toLocaleString('en-US')} shown` : ''}${t === 'calculated' ? '' : '. Select an entry to see its spectrum.'}</p>` + pager + table(t, found.slice(a, a + PAGE)) + pager;
+  $('results').innerHTML = `<p id="res-h" tabindex="-1"><strong>${TABLES[t][0]}: ${count(found.length)}</strong>${last ? `, ${(a + 1).toLocaleString('en-US')} to ${Math.min(a + PAGE, found.length).toLocaleString('en-US')} shown` : ''}${t === 'calculated' || t === 'gold' ? '' : '. Select an entry to see its spectrum.'}</p>` + (t === 'gold' ? '<p class="small">Positions and Raman intensities as given by the source, without any change. Negative positions are unstable or residual vibrations of the calculation. These records have no measured spectrum here, so they have no reliability score.</p>' : '') + pager + table(t, found.slice(a, a + PAGE)) + pager;
   if (focus) { $('res-h').focus({ preventScroll: true }); $('res-h').scrollIntoView(); }
 }
 async function search() {
   const t = tableName, n = ++searchTurn, w = {};
   document.querySelectorAll('#tables button').forEach(b => b.setAttribute('aria-pressed', b.dataset.table === t));
-  $('cov-box').hidden = $('kind-box').hidden = t === 'calculated';
+  const calcOnly = t === 'calculated' || t === 'gold'; $('cov-box').hidden = $('kind-box').hidden = calcOnly;
   if ($('s-text').value.trim()) w.text = $('s-text').value;
   if ($('s-band').value) w.band = [+$('s-band').value, +$('s-tol').value || 10];
-  if ($('s-cov').value && t !== 'calculated') w.covers = +$('s-cov').value;
-  if ($('s-kind').value && t !== 'calculated') w.kind = $('s-kind').value;
+  if ($('s-cov').value && !calcOnly) w.covers = +$('s-cov').value;
+  if ($('s-kind').value && !calcOnly) w.kind = $('s-kind').value;
   $('results').innerHTML = '<p>Searching the database.</p>';
   let r = null;
-  try { r = t === 'all' ? (await Promise.all([find('spectra', w), find('calculated', w)])).flat() : await find(t, w); } catch (err) { r = null; }
+  try { r = t === 'all' ? (await Promise.all([find('spectra', w), find('calculated', w), find('gold', w)])).flat() : await find(t, w); } catch (err) { r = null; }
   if (n !== searchTurn) return;
   if (r) { found = r; showPage(0); } else $('results').innerHTML = '<p>The records could not be loaded.</p>';
 }
 async function start() {
   try {
-    const [s, p, a, l, n, r] = await Promise.all(['spectra.json', 'phases.json', 'answers.json', 'literature.json', 'analyses.json', 'structures.json'].map(load));
-    Object.assign(DB, { spectra: s.spectra, phases: p.materials, answers: a, literature: l, analyses: n, have: new Set(r) });
+    const [s, p, a, l, n, r, q] = await Promise.all(['spectra.json', 'phases.json', 'answers.json', 'literature.json', 'analyses.json', 'structures.json', 'reliability.json'].map(load));
+    Object.assign(DB, { spectra: s.spectra, phases: p.materials, answers: a, literature: l, analyses: n, have: new Set(r), rel: q });
   } catch (e) {
     $('error').hidden = false;
     $('error').textContent = location.protocol === 'file:' ? 'The database cannot be read from a local file. Open the site through a web server.' : 'The database could not be loaded. Please reload the page.';
@@ -327,7 +334,7 @@ async function start() {
   const A = DB.answers;
   $('recorded').innerHTML = `Choose a question. The searches run live. The conclusions are <strong>recorded answers</strong> of ${esc(A.model)}, ${esc(A.date)}. ${esc(A.checked)}.`;
   $('ai').textContent = `${A.model} wrote the code of this site and the recorded answers. ${A.how} ${A.checked}.`;
-  $('tables').innerHTML = Object.entries(TABLES).map(([k, v]) => `<button type="button" data-table="${k}" aria-pressed="false"><b>${(k === 'all' ? A.counts.spectra + A.counts.calculated : A.counts[k]).toLocaleString('en-US')}</b>${v[0]}<br><span>${v[1]}</span></button>`).join('');
+  $('tables').innerHTML = Object.entries(TABLES).map(([k, v]) => `<button type="button" data-table="${k}" aria-pressed="false"><b>${(k === 'all' ? A.counts.spectra + A.counts.calculated + A.counts.gold : A.counts[k]).toLocaleString('en-US')}</b>${v[0]}<br><span>${v[1]}</span></button>`).join('');
   $('questions').innerHTML = A.items.map(q => `<button type="button" data-q="${q.id}" aria-pressed="false">${esc(q.question)}</button>`).join('');
   $('mineral').innerHTML = Object.entries(KIND).map(([k, v]) => `<optgroup label="${v}">${[...new Set(DB.spectra.filter(x => x.kind === k).map(x => x.mineral))].sort((p, q) => p.localeCompare(q)).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</optgroup>`).join('');
   $('s-kind').innerHTML = '<option value="">All</option>' + Object.entries(KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
@@ -338,14 +345,16 @@ async function start() {
     const pg = e.target.closest('[data-page]'); if (pg) showPage(+pg.dataset.page, true);
     if (e.target.id === 'more') { allBands = !allBands; bandTable(); $('more').focus({ preventScroll: true }); }
     if (go) location.hash = go.dataset.go;
+    if (e.target.closest('[data-how]')) $('how').open = !$('how').open;
     if (e.target.closest('[data-3d]')) $('h-3d').scrollIntoView();
     if (q) ask(q.dataset.q);
     if (o) location.hash = 'spectra/' + o.dataset.open;
     if (r) {
-      const button = r.tagName === 'BUTTON';
+      const button = r.tagName === 'BUTTON'; restOpen = !('score' in r.dataset);          // a score shows the score only, a band shows its evidence
       picked = +r.dataset.row; if (picked >= FIRST) allBands = true; draw();
       if (rows[picked].calc) setMode(modeOf(mat, rows[picked].calc));
-      if (button) document.querySelector(`#bands [data-row="${picked}"]`).focus({ preventScroll: true });
+      if ('score' in r.dataset) { $('how').open = true; $('how').firstElementChild.focus({ preventScroll: true }); $('evidence').scrollIntoView({ block: 'start' }); }
+      else if (button) document.querySelector(`#bands [data-row="${picked}"]`).focus({ preventScroll: true });
     }
   });
   $('mineral').addEventListener('change', e => { location.hash = 'spectra/' + DB.spectra.find(s => s.mineral === e.target.value).id; });
@@ -360,11 +369,10 @@ async function start() {
   $('reset').addEventListener('click', () => { $('tol').value = 30; $('root').checked = false; open(cur.id, 0, mat && mat.id); });
   let wait;
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (!$('spectra').hidden && cur) { draw(); drawCompare(); }
-    if (!$('prediction').hidden && PR.fam) { drawFamily(PR.rec); drawMap(); } if ($('m-pos').open && !$('method').hidden) positionTest(); if (!$('check').hidden && CK.round.length && !$('ck-item').hidden && !CK.said[CK.at]) drawItem(); }, 150); });
+    if (!$('prediction').hidden && PR.id) { drawPosition(PR.id, PR.vib); positionTest(); if (PR.fam && $('fam-box').open) { drawFamily(PR.rec); drawMap(); } } if (!$('check').hidden && CK.round.length && !$('ck-item').hidden && !CK.said[CK.at]) drawItem(); }, 150); });
   $('search').addEventListener('submit', e => { e.preventDefault(); search(); });
   $('s-clear').addEventListener('click', () => { $('search').reset(); search(); });
   startCompare(); start3d(); startCheck(); startPrediction();
-  $('m-pos').addEventListener('toggle', () => { if ($('m-pos').open && PR.pos) positionTest(); });
   $('cmp-box').addEventListener('toggle', () => { if ($('cmp-box').open && cur) drawCompare(); });
   addEventListener('hashchange', show);
   show();

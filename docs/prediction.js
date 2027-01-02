@@ -1,10 +1,68 @@
 'use strict';
-/* Random forests, groups and principal components. All are stored. Each prediction comes from a forest that never saw the compound. */
-const PR = { fam: null, all: null, pos: null, rec: null, map: null };
-const cent = v => Math.round(100 * v) + '%', an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+/* Position of the bands (sections 1 and 2), then chemical families, groups and principal components (folded). All are stored. Each prediction comes from a model that never saw the compound. */
+const PR = { fam: null, all: null, pos: null, rec: null, map: null, id: null, vib: null };
+const MODEL = { scaling: 'Scaling factor', forest: 'Random forest', bayesian: 'Bayesian model' }, MCOLOR = { scaling: 'var(--s2)', forest: 'var(--s1)', bayesian: 'var(--s3)' };
+const cent = v => Math.round(100 * v) + '%', an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w, signed = (v, d = 1) => (+v.toFixed(d) > 0 ? '+' : +v.toFixed(d) < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 async function positions() { if (!PR.pos) { try { PR.pos = await load('prediction_position.json'); } catch (e) { PR.pos = { materials: {} }; } } return PR.pos; }
-/* Prediction for one calculated band: position, and interval of two sigma. */
-const predicted = (mat, b) => { const l = PR.pos && mat && PR.pos.materials[mat.id], p = l && b && l.find(q => Math.abs(q[0] - b[0]) < .05); return p ? { at: p[1], half: 2 * p[2] } : null; };
+/* Prediction for one calculated band: position, and half width of the 95% interval. */
+const predicted = (mat, b, model = 'forest') => { const l = PR.pos && mat && PR.pos.materials[mat.id], p = l && b && l.find(q => Math.abs(q[0] - b[0]) < .05); if (!p) return null; const k = 1 + 2 * PR.pos.models.indexOf(model); return { at: p[k], half: p[k + 1] }; };
+const matOf = s => s.calculated.map(i => DB.phases.find(m => m.id === i)).find(m => m.method === 'PBEsol' && PR.pos.materials[m.id]);
+const posSpectra = () => DB.spectra.filter(s => s.kind === 'mineral' && !s.flag && s.calculated.length && matOf(s));
+function posLists(s) {
+  $('v-min').value = s.mineral; $('v-spec').innerHTML = posSpectra().filter(x => x.mineral === s.mineral).map(x => `<option value="${x.id}">${x.id}, ${laser(x)}</option>`).join(''); $('v-spec').value = s.id;
+  $('v-vib').innerHTML = matOf(s).bands.map(b => `<option value="${b[0]}">${b[0]} cm⁻¹${b[1] === null ? '' : `, intensity ${b[1] < .01 ? 'below 1' : Math.round(100 * b[1])}%`}</option>`).join('');
+}
+async function drawPosition(id, vib) {
+  const s = DB.spectra.find(x => x.id === id), m = matOf(s), top = [...m.bands].filter(b => b[0] >= s.range[0] && b[0] * 1.02 <= s.range[1]).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0] || m.bands[0];
+  const b = m.bands.find(q => q[0] === vib) || top, model = $('v-model').value, p = predicted(m, b, model); PR.id = id; PR.vib = b[0]; posLists(s); $('v-vib').value = b[0];
+  const lo = p.at - p.half, hi = p.at + p.half, near = s.bands.reduce((a, q) => !a || Math.abs(q[0] - p.at) < Math.abs(a[0] - p.at) ? q : a, null), inside = near && near[0] >= lo && near[0] <= hi, covered = s.range[0] <= lo && s.range[1] >= hi;
+  const say = inside ? `<strong>✓ A band is measured at ${near[0]} cm⁻¹</strong>, inside the interval. Error: ${signed(near[0] - p.at, 0)} cm⁻¹, if it is this vibration.`
+    : !covered ? '<strong>▨ This region is not fully measured</strong> in this spectrum. The prediction says where to look.'
+    : `<strong>○ No band is found inside the interval.</strong>${near ? ` The nearest one is at ${near[0]} cm⁻¹.` : ''} The band can be weak, or the prediction can be wrong.`;
+  $('v-says').innerHTML = `<p class="verdict">${p.at.toFixed(0)} ± ${p.half.toFixed(0)} cm⁻¹</p><p>95% interval: ${lo.toFixed(0)} to ${hi.toFixed(0)} cm⁻¹. Calculated position: ${b[0]} cm⁻¹.</p><p>${say}</p>
+    <h4>The three models</h4><div class="scroll"><table><tbody>${PR.pos.models.map(k => { const q = predicted(m, b, k); return `<tr${k === model ? ' class="on"' : ''}><td>${MODEL[k]}</td><td class="n">${q.at.toFixed(0)} ± ${q.half.toFixed(0)}</td></tr>`; }).join('')}</tbody></table></div><p class="small">No model saw ${esc(s.mineral)} during its training. <a href="#spectra/${s.id}">See the full spectrum</a></p>`;
+  const c = await curveOf(id); if (PR.id !== id || PR.vib !== b[0] || $('v-model').value !== model) return;
+  const a = Math.round(Math.max(s.range[0], p.at - 130)), z = Math.round(Math.min(s.range[1], p.at + 130));
+  if (z - a < 30) $('v-plot').innerHTML = '<p>▨ This region is not measured in this spectrum.</p>';
+  else smallPlot($('v-plot'), c, a, z, { mark: p.at >= a && p.at <= z ? Math.round(p.at) : null, zones: Math.min(z, hi) > Math.max(a, lo) ? [[Math.max(a, lo), Math.min(z, hi), `95% interval: ${lo.toFixed(0)} to ${hi.toFixed(0)} cm⁻¹`]] : [], height: 330, label: `Measured spectrum of ${s.mineral} near the predicted position ${p.at.toFixed(0)} cm-1` });
+}
+function positionTest() {
+  const t = PR.pos.test, m = $('v-model').value, E = t.error[m], law = t.laws[m], iso = t.isolated[m], g = t.gain, L = t.learning;
+  const tile = (v, n, d) => `<div class="tile"><span>${n}</span><b>${v}</b><span>${d}</span></div>`;
+  $('q-tiles').innerHTML = tile(`${E.mean_absolute.toFixed(1)} cm⁻¹`, 'Mean error', `${t.bands.toLocaleString('en-US')} bands of ${t.compounds} compounds`) + tile(`± ${E.half.toFixed(0)} cm⁻¹`, 'Mean 95% interval', m === 'scaling' ? 'almost the same for every band' : 'different for each band')
+    + tile(cent(E.inside), 'Bands inside the interval', `95% expected. On isolated vibrations: ${cent(iso.inside[0])}`) + tile(E.chi2.toFixed(2), 'Reduced χ²', E.chi2 > 1.25 ? 'above 1: announced errors too small' : E.chi2 < .8 ? 'below 1: announced errors too large' : 'near 1: announced errors of the right size');
+  drawErrors(t, m, law); drawLearning(t);
+  const G = k => { const v = g[k].error; return v[1] > 0 ? `better than the scaling factor by ${v[0].toFixed(1)} cm⁻¹ (95% interval: ${v[1].toFixed(1)} to ${v[2].toFixed(1)})` : `not proven better than the scaling factor (gain of ${v[0].toFixed(1)} cm⁻¹, 95% interval: ${signed(v[1])} to ${signed(v[2])})`; };
+  $('q-read').innerHTML = `The random forest is ${G('forest')}. The Bayesian model is ${G('bayesian')}. The mean error of the forest is ${L.error.forest[0][0].toFixed(1)} cm⁻¹ with ${L.compounds[0]} compounds, and ${L.error.forest.at(-1)[0].toFixed(1)} with ${L.compounds.at(-1)}. More data improve the prediction.`;
+  $('q-test').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col">Position taken from</th><th scope="col" class="n">Mean error</th><th scope="col" class="n">Center</th><th scope="col" class="n">95% interval</th><th scope="col" class="n">Inside</th><th scope="col" class="n">Reduced χ²</th><th scope="col" class="n">Inside, isolated vibrations</th></tr></thead><tbody><tr><td>Calculation, unchanged</td><td class="n">${t.error.raw.mean_absolute.toFixed(1)}</td><td class="n">${signed(t.error.raw.center)}</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>${PR.pos.models.map(k => { const e = t.error[k], i = t.isolated[k]; return `<tr><td>${MODEL[k]}</td><td class="n">${e.mean_absolute.toFixed(1)}</td><td class="n">${signed(e.center)}</td><td class="n">± ${e.half.toFixed(0)}</td><td class="n">${cent(e.inside)}</td><td class="n">${e.chi2.toFixed(2)}</td><td class="n">${cent(i.inside[0])} (${cent(i.inside[1])} to ${cent(i.inside[2])})</td></tr>`; }).join('')}</tbody></table></div><p class="small">Positions in cm⁻¹. Isolated vibrations have no neighbor within 80 cm⁻¹: ${iso.bands} bands of ${iso.compounds} compounds. This second test does not use the probabilities, and it has few compounds. It suggests that the intervals can be slightly too narrow.</p>
+   <div class="scroll"><table><thead><tr><th scope="col">Compounds used for the training</th>${PR.pos.models.map(k => `<th scope="col" class="n">${MODEL[k]}</th>`).join('')}</tr></thead><tbody>${L.compounds.map((n, i) => `<tr><td>${n}</td>${PR.pos.models.map(k => `<td class="n">${L.error[k][i][0].toFixed(1)} (${L.error[k][i][1].toFixed(1)} to ${L.error[k][i][2].toFixed(1)})</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">Mean error in cm⁻¹, with the lowest and the highest value of three random divisions.</p>`;
+}
+function drawErrors(t, model, law) {
+  const W = Math.max(300, Math.min(620, $('q-plot').clientWidth || 520)), H = 290, L = 44, T = 14, B = 232, w = W - L - 12, e = t.edges, h = t.histogram[model], X = v => L + w * (v - e[0]) / (e[e.length - 1] - e[0]), step = e[1] - e[0], N = law.weight;
+  const normal = v => N * step * Math.exp(-((v - law.normal[0]) ** 2) / 2 / law.normal[1] ** 2) / law.normal[1] / Math.sqrt(2 * Math.PI), [c, s, n] = law.student, student = v => N * step * Math.exp(lgamma((n + 1) / 2) - lgamma(n / 2)) / Math.sqrt(n * Math.PI) / s * (1 + ((v - c) / s) ** 2 / n) ** (-(n + 1) / 2);
+  const top = Math.ceil(Math.max(...h, student(c)) * 1.04 / 50) * 50, Y = v => B - (B - T) * v / top; let g = '';
+  for (let v = 0; v <= top; v += 50) g += `<line x1="${L}" x2="${W - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  h.forEach((v, i) => { const x = X(e[i]) + 1, q = X(e[i + 1]) - X(e[i]) - 2; g += `<g><rect x="${x - 1}" y="${T}" width="${q + 2}" height="${B - T}" fill="transparent"/><rect x="${x}" y="${Y(v)}" width="${q}" height="${B - Y(v)}" rx="2" fill="var(--hatch)"/><title>${e[i]} to ${e[i + 1]} cm⁻¹: ${Math.round(v)} bands</title></g>`; });
+  const line = (f, a) => `<path d="M${Array.from({ length: 121 }, (_, i) => e[0] + i).map(v => X(v).toFixed(1) + ',' + Y(f(v)).toFixed(1)).join('L')}" fill="none" stroke-width="2" ${a} pointer-events="none"/>`;
+  g += line(normal, 'stroke="var(--ink)" stroke-dasharray="5 4"') + line(student, 'stroke="var(--blue)"');
+  for (let v = -60; v <= 60; v += 20) g += `<text x="${X(v)}" y="${B + 17}" text-anchor="middle">${v < 0 ? '−' + -v : v}</text>`;
+  g += `<line x1="${L}" x2="${W - 12}" y1="${B}" y2="${B}" stroke="var(--ink2)"/><text class="axis" x="${L + w / 2}" y="${H - 14}" text-anchor="middle">Measured minus predicted (cm⁻¹)</text><text class="axis" transform="translate(13 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">Number of bands</text>`;
+  $('q-plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribution of the errors: centered near ${law.normal[0]} cm-1, with a standard deviation of ${law.normal[1]} cm-1">${g}</svg>`;
+  $('q-cap').innerHTML = `<strong>Errors: ${MODEL[model]}.</strong> Dashed line: normal law, centered on ${signed(law.normal[0])} with a standard deviation of ${law.normal[1]} cm⁻¹. Blue line: Student law (${n.toFixed(0)} degrees of freedom), which allows more large errors. Each band counts by its probability.`;
+}
+function drawLearning(t) {
+  const D = t.learning, M = PR.pos.models, W = Math.max(300, Math.min(620, $('l-plot').clientWidth || 520)), H = 290, L = 44, T = 14, B = 232, R = 112, w = W - L - R, x1 = D.compounds.at(-1) + 2, all = M.flatMap(k => D.error[k].map(v => v[0])), lo = Math.floor(Math.min(...all) - .3), hi = Math.ceil(Math.max(...all)), X = v => L + w * v / x1, Y = v => B - (B - T) * (v - lo) / (hi - lo); let g = '';
+  for (let v = lo; v <= hi; v++) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  D.compounds.forEach(v => { g += `<text x="${X(v)}" y="${B + 17}" text-anchor="middle">${v}</text>`; });
+  const end = M.map(k => [k, Y(D.error[k].at(-1)[0])]).sort((a, b) => a[1] - b[1]); end.forEach((q, i) => { if (i) q[1] = Math.max(q[1], end[i - 1][1] + 15); });
+  M.forEach(k => { const P = D.error[k].map((v, i) => [X(D.compounds[i]), Y(v[0]), v, D.compounds[i]]); g += `<path d="M${P.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')}" fill="none" stroke="${MCOLOR[k]}" stroke-width="2"/>` + P.map(p => `<g><circle cx="${p[0]}" cy="${p[1]}" r="10" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${MCOLOR[k]}" stroke="var(--card)" stroke-width="2"/><title>${MODEL[k]}, ${p[3]} compounds: ${p[2][0].toFixed(1)} cm⁻¹ (${p[2][1].toFixed(1)} to ${p[2][2].toFixed(1)})</title></g>`).join(''); });
+  end.forEach(([k, y]) => { g += `<circle cx="${W - R + 8}" cy="${y}" r="4" fill="${MCOLOR[k]}"/><text x="${W - R + 16}" y="${y + 4}">${MODEL[k]}</text>`; });
+  g += `<line x1="${L}" x2="${W - R}" y1="${B}" y2="${B}" stroke="var(--ink2)"/><text class="axis" x="${L + w / 2}" y="${H - 14}" text-anchor="middle">Compounds in the training</text><text class="axis" transform="translate(13 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">Mean error (cm⁻¹)</text>`;
+  $('l-plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mean error of the three models against the number of compounds. The values are in the folded table.">${g}</svg>`;
+  $('l-cap').innerHTML = `<strong>More compounds, smaller error.</strong> Mean of three random divisions. The vertical axis starts at ${lo} cm⁻¹.`;
+}
+
+/* Folded part: chemical families. */
 const won = r => r[2].indexOf(Math.max(...r[2]));
 function famList(name) { $('p-spec').innerHTML = DB.spectra.filter(s => s.mineral === name && PR.map.has(s.id)).map(s => `<option value="${s.id}">${s.id}, ${laser(s)}</option>`).join(''); }
 async function drawFamily(id) {
@@ -26,22 +84,15 @@ function familyTest() {
    <h4>Can its confidence be trusted?</h4><div class="scroll"><table><thead><tr><th scope="col">Share of the votes for the winner</th><th scope="col" class="n">Spectra</th><th scope="col" class="n">Right answers</th></tr></thead><tbody>${t.by_vote.map(b => `<tr><td>${cent(b[0])} to ${cent(b[1])}</td><td class="n">${b[2]}</td><td class="n">${cent(b[4])}</td></tr>`).join('')}</tbody></table></div><p class="small">The forest is cautious: it is right more often than its share of the votes suggests.</p>
    <details><summary>Which families are confused</summary><div class="scroll"><table><thead><tr><th scope="col">True family</th>${C.map(c => `<th scope="col" class="n">${c}</th>`).join('')}</tr></thead><tbody>${t.confusion.map((l, i) => `<tr><th scope="row">${C[i]}</th>${l.map((v, j) => `<td class="n">${i === j ? `<strong>${v}</strong>` : v || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">Each line is a true family, and each column is an answer of the forest. Right answers are in bold.</p></details>`;
 }
-function positionTest() {
-  const t = PR.pos.test; if (!t) { $('q-test').innerHTML = '<p>The test could not be loaded.</p>'; return; } const E = t.error, row = (n, e) => `<tr><td>${n}</td><td class="n">${e.mean_absolute}</td><td class="n">${e.center > 0 ? '+' : e.center < 0 ? '−' : ''}${Math.abs(e.center).toFixed(1)}</td><td class="n">${e.width}</td></tr>`;
-  $('q-test').innerHTML = `<p>${t.bands} bands of ${t.compounds} compounds. Each compound is predicted by a forest that never saw it.</p><div class="scroll"><table><thead><tr><th scope="col">Position taken from</th><th scope="col" class="n">Mean error (cm⁻¹)</th><th scope="col" class="n">Center (cm⁻¹)</th><th scope="col" class="n">Width (cm⁻¹)</th></tr></thead><tbody>${row('Calculation, unchanged', E.raw)}${row('Calculation × one factor', E.scaling)}${row('<strong>Random forest</strong>', E.forest)}</tbody></table></div>
-   <p><strong>The position: ${t.gain[1] > 0 ? 'a small gain' : 'no proven gain'}.</strong> The forest is ${Math.abs(t.gain[0])} cm⁻¹ ${t.gain[0] >= 0 ? 'better' : 'worse'} than the simple factor on average, and the 95% interval goes from ${String(t.gain[1]).replace('-', '−')} to ${t.gain[2]} cm⁻¹. ${t.gain[1] > 0 ? '' : 'More data are needed to beat it.'}</p>
-   <p><strong>The interval: realistic.</strong> ${cent(t.inside)} of the measured bands are inside the announced interval, for about 95% expected. The reduced χ² is ${t.chi2}. A value near 1 means that the announced errors have the right size. Well above 1, the forest would be overconfident.</p>`;
-  const W = Math.max(300, Math.min(700, $('q-plot').clientWidth || 600)), H = 270, L = 44, T = 14, B = 218, w = W - L - 12, e = t.edges, X = v => L + w * (v - e[0]) / (e[e.length - 1] - e[0]), top = Math.ceil(Math.max(...t.histogram) * 1.12 / 20) * 20, Y = v => B - (B - T) * v / top; let g = '';
-  for (let v = 0; v <= top; v += top > 120 ? 40 : 20) g += `<line x1="${L}" x2="${W - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-  t.histogram.forEach((n, i) => { const x = X(e[i]) + 1, q = X(e[i + 1]) - X(e[i]) - 2; g += `<g><rect x="${x - 1}" y="${T}" width="${q + 2}" height="${B - T}" fill="transparent"/><rect x="${x}" y="${Y(n)}" width="${q}" height="${B - Y(n)}" rx="2" fill="var(--blue)"/><title>${e[i]} to ${e[i + 1]} cm⁻¹: ${n} bands</title></g>`; });
-  const m = E.forest, f = v => t.bands * (e[1] - e[0]) * Math.exp(-((v - m.center) ** 2) / 2 / m.width ** 2) / m.width / Math.sqrt(2 * Math.PI);
-  g += `<path d="M${Array.from({ length: 81 }, (_, i) => -40 + i).map(v => X(v).toFixed(1) + ',' + Y(f(v)).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`;
-  for (let v = -40; v <= 40; v += 20) g += `<text x="${X(v)}" y="${B + 17}" text-anchor="middle">${v < 0 ? '−' + -v : v}</text>`;
-  g += `<line x1="${L}" x2="${W - 12}" y1="${B}" y2="${B}" stroke="var(--ink2)"/><text class="axis" x="${L + w / 2}" y="${H - 14}" text-anchor="middle">Measured minus predicted position (cm⁻¹)</text><text class="axis" transform="translate(13 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">Number of bands</text>`;
-  $('q-plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribution of the errors of the forest, centered near ${m.center} cm-1 with a width of ${m.width} cm-1">${g}</svg>`;
-  $('q-cap').textContent = `Blue: errors of the forest, by steps of 5 cm⁻¹. Black line: normal law with the same center and the same width.${t.outside_plot ? ` ${t.outside_plot} bands are outside the plot.` : ''}`;
-}
 async function showPrediction(id) {
+  await positions(); if (!PR.pos.test) { $('v-says').innerHTML = '<p>The predictions could not be loaded.</p>'; return; }
+  const l = posSpectra();
+  if (!$('v-min').options.length) $('v-min').innerHTML = [...new Set(l.map(s => s.mineral))].sort((a, b) => a.localeCompare(b)).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  const use = l.some(s => s.id === id) ? id : PR.id || '1000438'; drawPosition(use, use === PR.id ? PR.vib : undefined); positionTest();
+  if ($('fam-box').open) showFamilies(id);
+}
+/* Drawn when the panel is open, because the size of a hidden plot is not known. */
+async function showFamilies(id) {
   if (!PR.fam) {
     try { [PR.fam, PR.all] = await Promise.all(['prediction_family.json', 'prediction_map.json'].map(load)); } catch (e) { $('p-says').innerHTML = '<p>The predictions could not be loaded.</p>'; return; }
     PR.map = new Map(PR.fam.records.map(r => [r[0], r]));
@@ -51,6 +102,9 @@ async function showPrediction(id) {
   drawFamily(PR.map.has(id) ? id : PR.rec || (PR.map.has('1000438') ? '1000438' : PR.fam.records[0][0]));
 }
 function startPrediction() {
+  $('v-min').addEventListener('change', e => drawPosition(posSpectra().find(s => s.mineral === e.target.value).id)); $('v-spec').addEventListener('change', e => drawPosition(e.target.value, PR.vib));
+  $('v-vib').addEventListener('change', e => drawPosition(PR.id, +e.target.value)); $('v-model').addEventListener('change', () => { drawPosition(PR.id, PR.vib); positionTest(); });
+  $('fam-box').addEventListener('toggle', () => { if ($('fam-box').open) { const again = PR.fam; showFamilies().then(() => { if (again) drawMap(); }); } });
   const any = f => { const l = PR.fam.records.filter(r => r[0] !== PR.rec && f(r)); drawFamily(l[Math.floor(Math.random() * l.length)][0]); };
   $('p-min').addEventListener('change', e => drawFamily(DB.spectra.find(s => s.mineral === e.target.value && PR.map.has(s.id)).id));
   $('p-spec').addEventListener('change', e => drawFamily(e.target.value));

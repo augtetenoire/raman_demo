@@ -1,20 +1,153 @@
 {
  "counts": {
-  "partial": 831,
-  "insufficient": 662,
-  "strong": 166
+  "0": 188,
+  "1": 333,
+  "2": 266,
+  "3": 224,
+  "4": 322,
+  "5": 0
  },
- "reasons": {
-  "no handbook region and no second calculation supports it": 152,
-  "no other sample shows this band": 662,
-  "several calculated vibrations are close to this band": 660,
-  "found in other samples, one calculated vibration only, and inside the region of the handbook": 45,
-  "found in other samples, one calculated vibration only, and confirmed by a second functional": 121,
-  "most of the other samples do not show this band": 19
+ "not_calculated": 326,
+ "more_probable": 464,
+ "checks": {
+  "sample": {
+   "yes": 978,
+   "not available": 546,
+   "no": 135
+  },
+  "calculation": {
+   "yes": 490,
+   "no": 1169
+  },
+  "second": {
+   "not available": 974,
+   "no": 56,
+   "yes": 629
+  },
+  "handbook": {
+   "not available": 1408,
+   "no": 145,
+   "yes": 106
+  },
+  "direct": {
+   "not available": 1659
+  }
  },
  "rules": {
   "same_band": 8.0,
   "tolerance": 30.0
+ },
+ "weights": {
+  "second": [
+   1.5,
+   0.3333333333333333
+  ],
+  "handbook": [
+   3,
+   1
+  ],
+  "direct": [
+   20,
+   1
+  ]
+ },
+ "highest_without_direct_test": 4,
+ "second_functional": {
+  "bands": 685,
+  "compounds": 24,
+  "right": 0.9,
+  "wrong": 0.65,
+  "yes": [
+   1.37,
+   1.22,
+   1.51
+  ],
+  "no": [
+   0.3,
+   0.12,
+   0.53
+  ]
+ },
+ "model": {
+  "log_odds": [
+   0.2373,
+   -2.7076,
+   1.2108
+  ],
+  "scale": 13.161,
+  "nu": 9.748,
+  "power": 0.3033,
+  "shift_percent": 2.504
+ },
+ "prior": [
+  0.56,
+  0.06,
+  0.77
+ ],
+ "classes": [
+  "no other sample covers the region",
+  "most of the other samples do not show the band",
+  "at least half of the other samples show the band"
+ ],
+ "calibration": {
+  "bands": 1702,
+  "compounds": 59,
+  "fields": [
+   "announced between",
+   "bands",
+   "mean announced",
+   "observed, lowest and highest of 3 divisions"
+  ],
+  "bins": [
+   [
+    0,
+    0.3,
+    410,
+    0.05,
+    0.06,
+    0.1
+   ],
+   [
+    0.3,
+    0.5,
+    89,
+    0.42,
+    0.47,
+    0.53
+   ],
+   [
+    0.5,
+    0.7,
+    224,
+    0.62,
+    0.65,
+    0.67
+   ],
+   [
+    0.7,
+    0.8,
+    240,
+    0.75,
+    0.75,
+    0.77
+   ],
+   [
+    0.8,
+    0.9,
+    403,
+    0.86,
+    0.81,
+    0.83
+   ],
+   [
+    0.9,
+    1,
+    336,
+    0.94,
+    0.87,
+    0.89
+   ]
+  ]
  },
  "between_samples": {
   "pairs": 11430,

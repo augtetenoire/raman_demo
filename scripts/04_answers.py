@@ -115,7 +115,7 @@ dump(ana, 'analyses.json')
 
 exec(open('scripts/answers_text.py').read())       # Q: the questions, with their detailed answers
 counts = dict(spectra=len(S), calculated=len(C), assignments=len(L('assignments.json')), analyses=len(ana), literature=len(lit), gold=len(L('gold.json')['records']))
-dump(dict(model='Claude Opus 5.6 (Anthropic)', date='2027-01-01', how='The same model acted as librarian and as analyzer, during the construction of the site. Its answers were recorded and edited into this form. The numbers were computed by a script from the database.', checked='Not yet checked by a chemist', counts=counts, items=Q), 'answers.json')
+dump(dict(model='Claude Opus 5.6 (Anthropic)', date='2027-01-02', how='The same model acted as librarian and as analyzer, during the construction of the site. Its answers were recorded and edited into this form. The numbers were computed by a script from the database.', checked='Not yet checked by a chemist', counts=counts, items=Q), 'answers.json')
 for q in Q:
     print('\n##', q['question'], '->', q['short']); [print(' -', p) for p in q['answer']]; [print('   *', s['effect'], '|', s['title'], '|', s['found'], '|', s['means']) for s in q['steps']]
 for a in ana: print(a['id'], a['result'])
